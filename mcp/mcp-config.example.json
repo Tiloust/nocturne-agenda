@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "nocturne-agenda": {
+      "command": "node",
+      "args": ["/chemin/absolu/vers/nocturne-agenda/mcp/server.js"],
+      "env": {
+        "GOOGLE_CLIENT_ID": "TON_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET": "TON_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN": "TON_REFRESH_TOKEN"
+      }
+    }
+  }
+}
