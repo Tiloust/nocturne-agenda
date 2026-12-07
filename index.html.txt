@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturne — Club d'Organisation & Discipline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-void: #080609;
+      --bg-velvet: #120c11;
+      --bg-card: rgba(19, 13, 17, 0.84);
+      --bg-card-solid: #160f14;
+      --bg-elevated: rgba(30, 19, 25, 0.92);
+      --bordeaux: #6c1327;
+      --bordeaux-bright: #961c37;
+      --bordeaux-glow: rgba(150, 28, 55, 0.28);
+      --gold: #c9a461;
+      --gold-soft: #e6c98f;
+      --gold-dim: rgba(201, 164, 97, 0.22);
+      --ivory: #f2e8d5;
+      --kraft: #c8b89f;
+      --muted: #8f8072;
+      --danger: #c44545;
+      --success: #5d9b7c;
+      --border: rgba(201, 164, 97, 0.2);
+      --border-strong: rgba(201, 164, 97, 0.45);
+      --radius: 14px;
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-void);
+      color: var(--ivory);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated Coraline-style swirling night clouds canvas */
+    #coraline-sky {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle analog vinyl & paper grain overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* Typography helpers */
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .script { font-family: 'Pinyon Script', cursive; font-weight: 400; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 22px;
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.55;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Spinning Vinyl Focus Button */
+    .vinyl-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at center, #080609 0 14%, var(--bordeaux) 15% 36%, #110d10 37% 100%),
+        repeating-radial-gradient(circle at center, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px);
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(201, 164, 97, 0.12);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .vinyl-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 22px var(--bordeaux-glow);
+    }
+
+    .vinyl-btn.spinning {
+      animation: vinylSpin 5s linear infinite;
+      border-color: var(--gold);
+    }
+
+    .vinyl-crest {
+      width: 15px;
+      height: 15px;
+      fill: var(--gold-soft);
+      opacity: 0.92;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title .main {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-title .jazz-tag {
+      font-family: 'Pinyon Script', cursive;
+      font-size: 1.75rem;
+      color: var(--gold);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(8, 6, 9, 0.65);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--kraft);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-tab:hover { color: var(--ivory); }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--bordeaux), #470c1a);
+      color: var(--ivory);
+      box-shadow: inset 0 0 0 1px var(--border-strong), 0 4px 16px var(--bordeaux-glow);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .focus-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(12, 8, 11, 0.7);
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(24, 16, 21, 0.88);
+      color: var(--ivory);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--gold);
+      background: rgba(40, 24, 32, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bordeaux-bright), var(--bordeaux));
+      border-color: rgba(201, 164, 97, 0.5);
+      color: var(--ivory);
+      box-shadow: 0 6px 20px var(--bordeaux-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ab2140, var(--bordeaux-bright));
+      border-color: var(--gold-soft);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d7b26d, #a57f3d);
+      color: #120b0c;
+      border-color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .btn-gold:hover { filter: brightness(1.07); color: #120b0c; }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-danger { border-color: rgba(196, 69, 69, 0.45); color: #f0a4a4; }
+    .btn-danger:hover { background: rgba(196, 69, 69, 0.2); border-color: var(--danger); }
+
+    /* Rival Ticker Banner */
+    .rival-banner {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      background: linear-gradient(110deg, rgba(24, 12, 18, 0.9), rgba(45, 11, 21, 0.65));
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+    }
+
+    .rival-who {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulseDot 2.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .rival-text { font-size: 0.88rem; line-height: 1.45; color: var(--ivory); }
+    .rival-text strong { color: var(--gold-soft); }
+    .rival-status { font-size: 0.74rem; color: var(--kraft); margin-top: 2px; }
+
+    .duel-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .duel-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--kraft);
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill-you {
+      height: 100%;
+      background: linear-gradient(90deg, var(--bordeaux-bright), var(--gold));
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill-rival {
+      height: 100%;
+      background: linear-gradient(90deg, #5e5566, #a89984);
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Date Navigation Bar */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ivory);
+      text-transform: capitalize;
+    }
+
+    /* Panels & Cards */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(201, 164, 97, 0.14);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--ivory);
+      letter-spacing: 0.02em;
+    }
+
+    .card-subtitle {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* DAY VIEW */
+    .day-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--gold-soft);
+      margin-top: 4px;
+    }
+
+    .kpi-sub { font-size: 0.74rem; color: var(--kraft); margin-top: 2px; }
+
+    /* Timeline */
+    .timeline-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .timeline-hour {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      min-height: 54px;
+      border-top: 1px dashed rgba(201, 164, 97, 0.11);
+      position: relative;
+    }
+
+    .hour-label {
+      font-size: 0.73rem;
+      color: var(--muted);
+      padding-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-slot {
+      padding: 4px 0 4px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(29, 19, 25, 0.92);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .timeline-block:hover {
+      transform: translateX(3px);
+      border-color: var(--gold-soft);
+    }
+
+    .timeline-block.done {
+      opacity: 0.56;
+      filter: saturate(0.7);
+    }
+
+    .timeline-block.done .tb-title { text-decoration: line-through; }
+
+    /* Priority badges */
+    .prio-pill {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .prio-obligatoire {
+      background: rgba(150, 28, 55, 0.35);
+      color: #ffccd6;
+      border: 1px solid rgba(196, 59, 89, 0.65);
+    }
+
+    .prio-important {
+      background: rgba(201, 164, 97, 0.18);
+      color: var(--gold-soft);
+      border: 1px solid rgba(201, 164, 97, 0.48);
+    }
+
+    .prio-facultatif {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+    }
+
+    /* Checklist items */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(25, 16, 21, 0.82);
+      border: 1px solid var(--border);
+      transition: all 0.22s ease;
+    }
+
+    .todo-item:hover { border-color: var(--border-strong); }
+    .todo-item.done { opacity: 0.6; background: rgba(16, 12, 15, 0.65); }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--gold);
+      background: transparent;
+      color: #120b0c;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.2s ease;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .check-btn.checked {
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      box-shadow: 0 0 12px rgba(201, 164, 97, 0.45);
+    }
+
+    .todo-body { flex: 1; min-width: 0; }
+    .todo-title {
+      font-weight: 500;
+      font-size: 0.92rem;
+      color: var(--ivory);
+      margin-bottom: 4px;
+    }
+    .todo-item.done .todo-title { text-decoration: line-through; color: var(--muted); }
+
+    .todo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      color: var(--kraft);
+    }
+
+    .subject-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.72rem;
+    }
+
+    .subject-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+    }
+
+    .icon-btn:hover {
+      color: var(--gold-soft);
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* WEEK VIEW */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+    }
+
+    .week-col {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .week-col.today {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 24px rgba(150, 28, 55, 0.16);
+    }
+
+    .week-col.drag-over, .month-cell.drag-over {
+      border-color: var(--gold-soft) !important;
+      background: rgba(201, 164, 97, 0.12) !important;
+    }
+
+    .week-col-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(201, 164, 97, 0.15);
+      cursor: pointer;
+    }
+
+    .week-day-name {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--kraft);
+    }
+
+    .week-day-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--ivory);
+    }
+
+    .mini-task {
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: rgba(28, 18, 24, 0.94);
+      border: 1px solid rgba(201, 164, 97, 0.16);
+      border-left: 3px solid var(--gold);
+      font-size: 0.77rem;
+      cursor: grab;
+      transition: transform 0.18s ease;
+    }
+
+    .mini-task:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .mini-task.done { opacity: 0.5; text-decoration: line-through; }
+
+    .mini-task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .mini-time { font-size: 0.68rem; color: var(--muted); }
+
+    /* BILAN SECTION */
+    .bilan-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    .roast-box {
+      position: relative;
+      padding: 20px 22px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(64, 12, 26, 0.65), rgba(16, 11, 15, 0.94));
+      border: 1px solid var(--border-strong);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .roast-watermark {
+      position: absolute;
+      right: 14px;
+      bottom: 8px;
+      width: 68px;
+      height: 68px;
+      fill: var(--gold);
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    .roast-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .roast-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: var(--ivory);
+      font-style: italic;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 8px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+
+    /* MONTH VIEW */
+    .month-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .month-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .month-cell {
+      min-height: 104px;
+      padding: 8px;
+      border-radius: 11px;
+      background: rgba(18, 12, 16, 0.78);
+      border: 1px solid rgba(201, 164, 97, 0.14);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .month-cell:hover { border-color: var(--gold); }
+    .month-cell.other-month { opacity: 0.34; }
+    .month-cell.selected {
+      border-color: var(--gold-soft);
+      background: rgba(108, 19, 39, 0.25);
+    }
+    .month-cell.today-cell .mc-num {
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .mc-pill {
+      font-size: 0.67rem;
+      padding: 2px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 2px solid var(--gold);
+    }
+
+    .mc-pill.done { opacity: 0.48; text-decoration: line-through; }
+
+    /* YEAR VIEW */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .year-month-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .year-month-card:hover { border-color: var(--gold); }
+
+    .ym-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+
+    .ym-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .ym-day {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      color: var(--kraft);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+    }
+
+    .ym-day:hover { outline: 1px solid var(--gold); }
+    .ym-day.lvl-1 { background: rgba(150, 28, 55, 0.28); color: var(--ivory); }
+    .ym-day.lvl-2 { background: rgba(150, 28, 55, 0.62); color: var(--ivory); }
+    .ym-day.lvl-3 { background: linear-gradient(135deg, var(--bordeaux-bright), var(--gold)); color: #120b0c; font-weight: 700; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed rgba(201, 164, 97, 0.24);
+      border-radius: 12px;
+      color: var(--kraft);
+    }
+
+    .empty-state .serif {
+      font-size: 1.15rem;
+      color: var(--ivory);
+      margin-bottom: 6px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 3, 6, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--kraft);
+    }
+
+    .input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(9, 7, 10, 0.9);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .input:focus, select:focus { border-color: var(--gold); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+      color: var(--ivory);
+      cursor: pointer;
+    }
+
+    .checkbox-row input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+    .weekday-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wd-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(12, 8, 12, 0.8);
+      color: var(--kraft);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .wd-btn.active {
+      background: var(--bordeaux-bright);
+      border-color: var(--gold);
+      color: var(--ivory);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .swatch.active { border-color: var(--ivory); transform: scale(1.12); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .carryover-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(14, 9, 13, 0.82);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .carryover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      padding: 12px 18px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold);
+      color: var(--ivory);
+      font-size: 0.84rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .day-grid, .bilan-grid, .month-layout, .rival-banner {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 12px 12px 48px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .nav-tab { padding: 8px 12px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="coraline-sky"></canvas>
+  <div class="grain-overlay"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <button class="vinyl-btn" id="vinylFocusBtn" title="Lancer / pauser le minuteur Focus (25 min)">
+          <!-- Discreet vintage club silhouette crest -->
+          <svg class="vinyl-crest" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M23 6c-3 0-5 8-3 18 1 4 2 7 3 9-4 3-7 8-7 13 0 6 4 10 10 11l-4 5h20l-4-5c7-1 12-6 12-13 0-6-4-11-9-13 2-5 4-13 2-20-1-4-4-5-6-2-2 3-4 10-5 15-1-6-3-13-5-16-1-2-3-2-4-2zm8 36a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
+          </svg>
+        </button>
+        <div class="brand-title">
+          <div class="main">Nocturne <span class="jazz-tag">Jazz Club</span></div>
+          <div class="brand-sub" id="syncStatusText">Sauvegarde locale active</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="day">Journée</button>
+        <button class="nav-tab" data-view="week">Semaine & Bilan</button>
+        <button class="nav-tab" data-view="month">Mois</button>
+        <button class="nav-tab" data-view="year">Année</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="focus-pill" id="focusDisplayBtn" title="Cliquer pour démarrer/pauser, double-clic pour réinitialiser">
+          <span>●</span> <span id="focusClock">25:00</span>
+        </button>
+        <button class="btn" id="openSubjectsBtn">Matières</button>
+        <button class="btn" id="openSettingsBtn">Drive & Rival</button>
+        <button class="btn btn-primary" id="openNewTaskBtn">+ Ajouter</button>
+      </div>
+    </header>
+
+    <!-- LIVE REALISTIC RIVAL TICKER -->
+    <section class="rival-banner" id="rivalBanner"></section>
+
+    <!-- DATE SUBBAR -->
+    <section class="subbar">
+      <div class="date-nav">
+        <button class="btn btn-sm" id="prevPeriodBtn">←</button>
+        <button class="btn btn-sm" id="todayBtn">Aujourd'hui</button>
+        <button class="btn btn-sm" id="nextPeriodBtn">→</button>
+        <h1 class="date-heading" id="periodHeading"></h1>
+      </div>
+      <div id="subbarRight" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </section>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main id="viewRoot"></main>
+  </div>
+
+  <!-- MODAL: TASK / EVENT / GOAL -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="serif" id="taskModalTitle">Nouvelle activité</h2>
+        <button class="icon-btn" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="editTaskId" />
+        <input type="hidden" id="editSeriesId" />
+        <input type="hidden" id="editOccurrenceDate" />
+
+        <div id="recurrenceScopeBox" class="field full" style="display:none;margin-bottom:14px;padding:12px;border-radius:10px;background:rgba(108,19,39,0.22);border:1px solid var(--border-strong);">
+          <label style="margin-bottom:6px;">Activité récurrente — Portée de la modification</label>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <label class="checkbox-row"><input type="radio" name="recScope" value="single" checked /> Uniquement cette occurrence</label>
+            <label class="checkbox-row"><input type="radio" name="recScope" value="future" /> Toutes les occurrences futures</label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label>Nom de l'activité / tâche / cours</label>
+            <input class="input" id="fTitle" required placeholder="Ex : Dissertation, Séance révision, Projet..." />
+          </div>
+
+          <div class="field full">
+            <label>Matière / Catégorie</label>
+            <select id="fSubjectSelect"></select>
+          </div>
+
+          <div id="newSubjectFields" class="field full" style="display:none;padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);gap:10px;">
+            <div class="field">
+              <label>Nom de la matière (libre)</label>
+              <input class="input" id="fNewSubjectName" placeholder="Tape le nom de ta matière..." />
+            </div>
+            <div class="field">
+              <label>Couleur</label>
+              <div class="swatches" id="taskSwatches"></div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="fSaveSubject" checked />
+              Enregistrer cette matière dans ma liste (pour ne pas la réécrire)
+            </label>
+            <div class="field" id="fNewSubjectGoalWrap">
+              <label>Objectif hebdomadaire pour cette matière (heures, optionnel)</label>
+              <input class="input" type="number" id="fNewSubjectGoal" min="0" step="0.5" placeholder="Ex : 4" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Date</label>
+            <input class="input" type="date" id="fDate" required />
+          </div>
+
+          <div class="field">
+            <label>Type</label>
+            <select id="fKind">
+              <option value="tache">Tâche</option>
+              <option value="cours">Cours</option>
+              <option value="evenement">Événement</option>
+              <option value="objectif">Objectif</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Heure de début</label>
+            <input class="input" type="time" id="fStart" value="09:00" required />
+          </div>
+
+          <div class="field">
+            <label>Heure de fin</label>
+            <input class="input" type="time" id="fEnd" value="10:30" required />
+          </div>
+
+          <div class="field full">
+            <label>Priorité & Caractère</label>
+            <select id="fPriority">
+              <option value="obligatoire">Obligation fixe (indispensable)</option>
+              <option value="important" selected>Objectif important</option>
+              <option value="facultatif">Facultatif (reportable)</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="fIsRecurring" />
+              Activité récurrente chaque semaine
+            </label>
+          </div>
+
+          <div id="recurrenceOptions" class="field full" style="display:none;gap:10px;">
+            <div class="field">
+              <label>Jours de répétition</label>
+              <div class="weekday-picker" id="weekdayPicker"></div>
+            </div>
+            <div class="field">
+              <label>Date de fin (optionnel)</label>
+              <input class="input" type="date" id="fRecEnd" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-danger" id="deleteTaskBtn" style="display:none;">Supprimer</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" onclick="closeModal('taskModal')">Annuler</button>
+            <button type="submit" class="btn btn-gold">Enregistrer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBJECTS MANAGER -->
+  <div class="modal-backdrop" id="subjectsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="serif">Mes Matières & Objectifs</h2>
+        <button class="icon-btn" onclick="closeModal('subjectsModal')">✕</button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:16px;">
+        Aucune matière n'est imposée. Enregistre ici celles que tu utilises souvent pour les sélectionner en un clic et suivre leurs objectifs d'heures.
+      </p>
+      <form id="addSubjectForm" style="display:grid;grid-template-columns:1fr 90px auto;gap:8px;margin-bottom:14px;">
+        <input class="input" id="mgrSubName" required placeholder="Nouvelle matière..." />
+        <input class="input" id="mgrSubGoal" type="number" min="0" step="0.5" placeholder="h/sem" title="Objectif heures / semaine" />
+        <button class="btn btn-gold" type="submit">Ajouter</button>
+      </form>
+      <div class="swatches" id="mgrSwatches" style="margin-bottom:18px;"></div>
+      <div id="subjectsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GOOGLE DRIVE & RIVAL SETTINGS -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="serif">Rival, Google Drive & Données</h2>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="field">
+          <label>Nom du rival qui bosse à côté de toi</label>
+          <input class="input" id="setRivalName" placeholder="Ex : Soren, Lucas, Alex..." />
+        </div>
+        <div class="field">
+          <label>Rythme du rival</label>
+          <select id="setRivalIntensity">
+            <option value="calme">Régulier (65–80% — réaliste tranquille)</option>
+            <option value="realiste">Sérieux (76–91% — concurrent crédible)</option>
+            <option value="acharne">Impardonnable (86–96% — pression maximale)</option>
+          </select>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);" />
+
+        <div class="field">
+          <label>Synchronisation Google Drive (OAuth Client ID)</label>
+          <input class="input" id="setDriveClientId" placeholder="xxxx.apps.googleusercontent.com" />
+          <span class="card-subtitle">Utilise le fichier <code>nocturne-agenda-data.json</code> sur ton Drive (partagé avec le serveur MCP).</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="connectDriveBtn" type="button">Connecter Google Drive</button>
+          <button class="btn" id="syncDriveNowBtn" type="button">Forcer la synchro</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);" />
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" id="exportJsonBtn" type="button">Exporter JSON</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Importer JSON
+              <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+          <button class="btn btn-gold" id="saveSettingsBtn" type="button">Sauvegarder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. CORALINE-INSPIRED SWIRLING NIGHT CLOUDS & JAZZ ATMOSPHERE CANVAS
+    ========================================================================= */
+    (() => {
+      const canvas = document.getElementById('coraline-sky');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, mx = 0.5, my = 0.5;
+
+      const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        mx = e.clientX / Math.max(1, w);
+        my = e.clientY / Math.max(1, h);
+      });
+      resize();
+
+      // Ethereal swirling cloud ribbons (Coraline night-sky curls)
+      const swirls = Array.from({ length: 11 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        radius: 90 + Math.random() * 190,
+        turns: 1.8 + Math.random() * 1.4,
+        speed: (0.00018 + Math.random() * 0.00025) * (i % 2 ? 1 : -1),
+        driftX: (Math.random() - 0.5) * 0.00004,
+        phase: Math.random() * Math.PI * 2,
+        hue: i % 3 === 0 ? 'rgba(138, 28, 54, 0.14)' : i % 3 === 1 ? 'rgba(201, 164, 97, 0.09)' : 'rgba(56, 36, 68, 0.16)'
+      }));
+
+      // Floating brass dust motes
+      const motes = Array.from({ length: 42 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.7 + Math.random() * 1.6,
+        vy: -0.00005 - Math.random() * 0.00012,
+        a: 0.12 + Math.random() * 0.35
+      }));
+
+      function drawSpiralCloud(s, t) {
+        const cx = ((s.x + t * s.driftX + 10) % 1.3 - 0.15) * w + (mx - 0.5) * 28;
+        const cy = s.y * h + Math.sin(t * 0.00035 + s.phase) * 22 + (my - 0.5) * 18;
+
+        // Soft velvet mist halo
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, s.radius * 1.35);
+        grad.addColorStop(0, s.hue);
+        grad.addColorStop(1, 'rgba(8, 6, 9, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s.radius * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate Coraline curling spiral ribbon
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * s.speed + s.phase);
+        ctx.beginPath();
+        const steps = 72;
+        for (let i = 0; i <= steps; i++) {
+          const p = i / steps;
+          const angle = p * Math.PI * 2 * s.turns;
+          const r = p * s.radius * 0.85;
+          const px = Math.cos(angle) * r;
+          const py = Math.sin(angle) * r * 0.62;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = s.hue.replace(/0\.\d+\)$/, '0.24)');
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function frame(t) {
+        // Deep nocturnal velvet base
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#09060b');
+        bg.addColorStop(0.5, '#120a12');
+        bg.addColorStop(1, '#070508');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const s of swirls) drawSpiralCloud(s, t);
+
+        for (const m of motes) {
+          m.y += m.vy;
+          if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+          ctx.fillStyle = `rgba(229, 201, 139, ${m.a * (0.65 + 0.35 * Math.sin(t * 0.002 + m.x * 20))})`;
+          ctx.beginPath();
+          ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    /* =========================================================================
+       2. STATE, STORAGE & CONSTANTS (ZERO PRE-FILLED SUBJECTS)
+    ========================================================================= */
+    const STORAGE_KEY = 'nocturne_agenda_v1';
+    const DRIVE_FILENAME = 'nocturne-agenda-data.json';
+    const PALETTE = ['#8f1d38', '#c9a461', '#2f6d5c', '#2f5278', '#734066', '#b5633b', '#938573'];
+    const WEEKDAYS_SHORT = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    const WEEKDAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+    const defaultState = () => ({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      rival: { name: 'Soren', intensity: 'realiste' },
+      driveClientId: '',
+      subjects: [],        // Vide par défaut !
+      tasks: [],           // Tâches ponctuelles + overrides/validations de récurrences
+      series: [],          // Définitions récurrentes (jamais dupliquées)
+      weeklySnapshots: []  // Historique des bilans hebdomadaires
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentView = 'day';
+    let focusDate = new Date();
+    let selectedMonthDayISO = toISODate(new Date());
+    let selectedTaskColor = PALETTE[0];
+    let selectedMgrColor = PALETTE[0];
+    let driveAccessToken = null;
+    let driveFileId = null;
+
+    function saveState(syncDrive = true) {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncDrive && driveAccessToken) {
+        pushToDrive().catch(() => {});
+      }
+    }
+
+    /* =========================================================================
+       3. DATE & TIME HELPERS
+    ========================================================================= */
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function addDaysISO(iso, delta) {
+      const d = parseISODate(iso);
+      d.setDate(d.getDate() + delta);
+      return toISODate(d);
+    }
+
+    function getMonday(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0);
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function getWeekKey(mondayISO) {
+      const d = parseISODate(mondayISO);
+      const oneJan = new Date(d.getFullYear(), 0, 1, 12, 0, 0);
+      const days = Math.floor((d - oneJan) / 86400000);
+      const wk = Math.ceil((days + oneJan.getDay() + 1) / 7);
+      return `${d.getFullYear()}-S${String(wk).padStart(2, '0')}`;
+    }
+
+    function timeToMinutes(t) {
+      if (!t || !t.includes(':')) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function durationHours(start, end) {
+      const diff = timeToMinutes(end) - timeToMinutes(start);
+      return diff > 0 ? Math.round((diff / 60) * 100) / 100 : 0.5;
+    }
+
+    function fmtHours(h) {
+      const totalMin = Math.round(h * 60);
+      const hh = Math.floor(totalMin / 60);
+      const mm = totalMin % 60;
+      if (hh === 0) return `${mm} min`;
+      return mm === 0 ? `${hh}h` : `${hh}h${String(mm).padStart(2, '0')}`;
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    /* =========================================================================
+       4. BULLETPROOF RECURRENCE ENGINE (SINGLE SOURCE OF TRUTH)
+    ========================================================================= */
+    function getOccurrences(startISO, endISO) {
+      const results = [];
+      const overrideKeys = new Set();
+
+      // 1. Standalone tasks & materialized overrides in range
+      for (const t of state.tasks) {
+        if (t.seriesId && t.occurrenceDate) {
+          overrideKeys.add(`${t.seriesId}__${t.occurrenceDate}`);
+        }
+        if (!t.isDeletedOverride && t.date >= startISO && t.date <= endISO) {
+          results.push({ ...t, isVirtual: false });
+        }
+      }
+
+      // 2. Virtual expansion of active recurring series (never mutates state!)
+      for (const s of state.series) {
+        const effStart = s.startDate > startISO ? s.startDate : startISO;
+        const effEnd = s.endDate && s.endDate < endISO ? s.endDate : endISO;
+        if (effStart > effEnd) continue;
+
+        let cursor = effStart;
+        let guard = 0;
+        while (cursor <= effEnd && guard < 400) {
+          guard++;
+          const wd = parseISODate(cursor).getDay();
+          if (s.daysOfWeek.includes(wd)) {
+            const key = `${s.id}__${cursor}`;
+            if (!overrideKeys.has(key)) {
+              results.push({
+                id: `virt::${s.id}::${cursor}`,
+                seriesId: s.id,
+                occurrenceDate: cursor,
+                isVirtual: true,
+                title: s.title,
+                subjectId: s.subjectId,
+                subjectName: s.subjectName,
+                subjectColor: s.subjectColor,
+                date: cursor,
+                startTime: s.startTime,
+                endTime: s.endTime,
+                priority: s.priority,
+                kind: s.kind,
+                completed: false,
+                postponedCount: 0
+              });
+            }
+          }
+          cursor = addDaysISO(cursor, 1);
+        }
+      }
+
+      results.sort((a, b) => (a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)));
+      return results;
+    }
+
+    function toggleTaskCompletion(occ) {
+      if (occ.isVirtual) {
+        // Materialize this specific occurrence with completed = true
+        state.tasks.push({
+          id: uid('tsk'),
+          seriesId: occ.seriesId,
+          occurrenceDate: occ.occurrenceDate,
+          title: occ.title,
+          subjectId: occ.subjectId,
+          subjectName: occ.subjectName,
+          subjectColor: occ.subjectColor,
+          date: occ.date,
+          startTime: occ.startTime,
+          endTime: occ.endTime,
+          priority: occ.priority,
+          kind: occ.kind,
+          completed: true,
+          postponedCount: 0,
+          isDeletedOverride: false
+        });
+      } else {
+        const target = state.tasks.find(t => t.id === occ.id);
+        if (target) target.completed = !target.completed;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function moveOccurrenceToDate(occ, newDateISO, countAsPostpone = false) {
+      if (!occ || occ.date === newDateISO) return;
+      if (occ.isVirtual) {
+        state.tasks.push({
+          id: uid('tsk'),
+          seriesId: occ.seriesId,
+          occurrenceDate: occ.occurrenceDate,
+          title: occ.title,
+          subjectId: occ.subjectId,
+          subjectName: occ.subjectName,
+          subjectColor: occ.subjectColor,
+          date: newDateISO,
+          startTime: occ.startTime,
+          endTime: occ.endTime,
+          priority: occ.priority,
+          kind: occ.kind,
+          completed: false,
+          postponedCount: countAsPostpone ? 1 : 0,
+          isDeletedOverride: false
+        });
+      } else {
+        const target = state.tasks.find(t => t.id === occ.id);
+        if (target) {
+          target.date = newDateISO;
+          if (countAsPostpone) target.postponedCount = (target.postponedCount || 0) + 1;
+        }
+      }
+      saveState();
+      renderAll();
+      toast(`Déplacé au ${parseISODate(newDateISO).toLocaleDateString('fr-FR')}`);
+    }
+
+    function deleteOccurrence(occ, scope = 'single') {
+      if (!occ.seriesId) {
+        state.tasks = state.tasks.filter(t => t.id !== occ.id);
+      } else if (scope === 'single') {
+        if (occ.isVirtual) {
+          state.tasks.push({
+            id: uid('del'),
+            seriesId: occ.seriesId,
+            occurrenceDate: occ.occurrenceDate,
+            date: occ.date,
+            isDeletedOverride: true
+          });
+        } else {
+          const target = state.tasks.find(t => t.id === occ.id);
+          if (target) target.isDeletedOverride = true;
+        }
+      } else {
+        // Delete this and all future occurrences
+        const s = state.series.find(x => x.id === occ.seriesId);
+        const cutoff = occ.occurrenceDate || occ.date;
+        if (s) {
+          const prevDay = addDaysISO(cutoff, -1);
+          if (prevDay < s.startDate) {
+            state.series = state.series.filter(x => x.id !== s.id);
+          } else {
+            s.endDate = prevDay;
+          }
+        }
+        state.tasks = state.tasks.filter(t => !(t.seriesId === occ.seriesId && t.date >= cutoff && !t.completed));
+      }
+      saveState();
+      renderAll();
+      toast('Supprimé');
+    }
+
+    /* =========================================================================
+       5. REALISTIC COMPETITIVE RIVAL ENGINE ("CELUI QUI BOSSE À CÔTÉ")
+    ========================================================================= */
+    function seededRand(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return () => {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function computeRivalForDay(dateISO) {
+      const rand = seededRand(`rival_${state.rival.name}_${dateISO}`);
+      const wd = parseISODate(dateISO).getDay();
+      const intensityMap = { calme: [0.64, 0.80], realiste: [0.76, 0.91], acharne: [0.86, 0.97] };
+      const [minR, maxR] = intensityMap[state.rival.intensity] || intensityMap.realiste;
+
+      // Realistic human daily blocks (lighter on Sunday)
+      const blockCount = wd === 0 ? 2 + Math.floor(rand() * 2) : 4 + Math.floor(rand() * 3);
+      const startMinutesPool = [520, 620, 710, 845, 955, 1065, 1170];
+      const blocks = [];
+      for (let i = 0; i < blockCount; i++) {
+        const startM = startMinutesPool[i] + Math.floor((rand() - 0.5) * 28);
+        const durM = 45 + Math.floor(rand() * 4) * 15; // 45, 60, 75 or 90 min
+        const successChance = minR + rand() * (maxR - minR);
+        blocks.push({ startM, endM: startM + durM, willFinish: rand() < successChance });
+      }
+
+      const todayISO = toISODate(new Date());
+      const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+      let doneBlocks = 0, doneMin = 0, totalMin = 0, activeNow = false, lastFinishedAgo = null;
+
+      for (const b of blocks) {
+        totalMin += (b.endM - b.startM);
+        const passed = dateISO < todayISO || (dateISO === todayISO && nowM >= b.endM);
+        const ongoing = dateISO === todayISO && nowM >= b.startM && nowM < b.endM;
+        if (passed && b.willFinish) {
+          doneBlocks++;
+          doneMin += (b.endM - b.startM);
+          if (dateISO === todayISO) lastFinishedAgo = nowM - b.endM;
+        } else if (ongoing && b.willFinish) {
+          activeNow = true;
+        }
+      }
+
+      const pct = totalMin ? Math.round((doneMin / totalMin) * 100) : 0;
+      return {
+        name: state.rival.name || 'Soren',
+        blocksTotal: blockCount,
+        blocksDone: doneBlocks,
+        doneHours: Math.round((doneMin / 60) * 10) / 10,
+        totalHours: Math.round((totalMin / 60) * 10) / 10,
+        pct,
+        activeNow,
+        lastFinishedAgo
+      };
+    }
+
+    function computeRivalForWeek(mondayISO) {
+      let doneH = 0, totalH = 0, doneB = 0, totalB = 0;
+      for (let i = 0; i < 7; i++) {
+        const r = computeRivalForDay(addDaysISO(mondayISO, i));
+        doneH += r.doneHours;
+        totalH += r.totalHours;
+        doneB += r.blocksDone;
+        totalB += r.blocksTotal;
+      }
+      return {
+        name: state.rival.name || 'Soren',
+        doneHours: Math.round(doneH * 10) / 10,
+        totalHours: Math.round(totalH * 10) / 10,
+        doneBlocks: doneB,
+        totalBlocks: totalB,
+        pct: totalH ? Math.round((doneH / totalH) * 100) : 0
+      };
+    }
+
+    /* =========================================================================
+       6. WEEKLY STATS & SARCASTIC ROAST GENERATOR (STRICTLY REAL DATA)
+    ========================================================================= */
+    function computeWeekStats(mondayISO) {
+      const sundayISO = addDaysISO(mondayISO, 6);
+      const occs = getOccurrences(mondayISO, sundayISO);
+
+      let plannedHours = 0, doneHours = 0, doneCount = 0, undoneCount = 0, postponedCount = 0;
+      const bySubjectMap = new Map();
+
+      // Include saved subjects with weekly goals even if 0 scheduled
+      for (const s of state.subjects) {
+        bySubjectMap.set(s.name, {
+          name: s.name,
+          color: s.color,
+          goalHours: Number(s.weeklyGoalHours) || 0,
+          plannedHours: 0,
+          doneHours: 0,
+          missedSessions: 0,
+          totalSessions: 0
+        });
+      }
+
+      const undoneList = [];
+      for (const o of occs) {
+        const hrs = durationHours(o.startTime, o.endTime);
+        plannedHours += hrs;
+        if (o.postponedCount) postponedCount += o.postponedCount;
+
+        const key = o.subjectName || 'Sans matière';
+        if (!bySubjectMap.has(key)) {
+          bySubjectMap.set(key, {
+            name: key,
+            color: o.subjectColor || PALETTE[0],
+            goalHours: 0,
+            plannedHours: 0,
+            doneHours: 0,
+            missedSessions: 0,
+            totalSessions: 0
+          });
+        }
+        const row = bySubjectMap.get(key);
+        row.plannedHours += hrs;
+        row.totalSessions += 1;
+
+        if (o.completed) {
+          doneHours += hrs;
+          doneCount++;
+          row.doneHours += hrs;
+        } else {
+          undoneCount++;
+          row.missedSessions += 1;
+          undoneList.push(o);
+        }
+      }
+
+      const bySubject = Array.from(bySubjectMap.values())
+        .filter(r => r.plannedHours > 0 || r.goalHours > 0)
+        .map(r => {
+          const target = r.goalHours > 0 ? Math.max(r.goalHours, r.plannedHours) : r.plannedHours;
+          return {
+            ...r,
+            plannedHours: Math.round(r.plannedHours * 100) / 100,
+            doneHours: Math.round(r.doneHours * 100) / 100,
+            pct: target > 0 ? Math.round((r.doneHours / target) * 100) : 0
+          };
+        })
+        .sort((a, b) => a.pct - b.pct);
+
+      const pct = plannedHours > 0 ? Math.round((doneHours / plannedHours) * 100) : 0;
+      const rival = computeRivalForWeek(mondayISO);
+      const roast = generateWeeklyRoast({ plannedHours, doneHours, pct, doneCount, undoneCount, bySubject, rival });
+
+      return {
+        weekKey: getWeekKey(mondayISO),
+        mondayISO,
+        sundayISO,
+        plannedHours: Math.round(plannedHours * 100) / 100,
+        doneHours: Math.round(doneHours * 100) / 100,
+        pct,
+        doneCount,
+        undoneCount,
+        postponedCount,
+        bySubject,
+        undoneList,
+        rival,
+        roast
+      };
+    }
+
+    function generateWeeklyRoast(st) {
+      const rName = st.rival.name;
+      if (st.plannedHours === 0) {
+        return `Rien de programmé cette semaine. Facile de ne rien rater quand on ne tente rien. Pendant ce temps, ${rName} a déjà posé ${fmtHours(st.rival.doneHours)} réelles sur la table.`;
+      }
+
+      const worst = st.bySubject[0];
+      const best = st.bySubject[st.bySubject.length - 1];
+      const worstMention = worst && worst.pct < 80
+        ? ` Mention spéciale à « ${worst.name} » (${fmtHours(worst.doneHours)} sur ${fmtHours(worst.plannedHours)}, soit ${worst.pct}%) — visiblement c'était optionnel dans ta tête.`
+        : '';
+
+      if (st.doneCount === 0) {
+        return `0% réalisé. ${fmtHours(st.plannedHours)} planifiées, zéro validée. Un agenda de club de jazz magnifique... utilisé comme fond d'écran. ${rName} boucle sa semaine à ${st.rival.pct}% pendant que tu regardes les heures défiler.`;
+      }
+      if (st.pct < 40) {
+        return `${st.pct}% accompli (${fmtHours(st.doneHours)} sur ${fmtHours(st.plannedHours)}). T'as surtout planifié des bonnes intentions cette semaine.${worstMention} ${rName} t'a littéralement laissé sur place avec ${st.rival.pct}%.`;
+      }
+      if (st.pct < 70) {
+        return `${st.pct}% validé (${st.doneCount} tâches faites, ${st.undoneCount} en rade). Pas catastrophique, juste très moyen — exactement le niveau où on stagne en se rassurant.${worstMention} ${rName} est à ${st.rival.pct}%, il bosse sans faire de bruit.`;
+      }
+      if (st.pct < 90) {
+        return `${st.pct}% au compteur (${fmtHours(st.doneHours)} réelles). Solide, mais il manque encore ${st.undoneCount} séance(s) pour que ce soit vraiment propre.${worstMention} ${st.pct >= st.rival.pct ? `Tu passes devant ${rName} (${st.rival.pct}%), tiens la ligne.` : `${rName} reste devant à ${st.rival.pct}% — une session de plus et tu le doublais.`}`;
+      }
+      const bestNote = best ? ` Carton plein sur « ${best.name} » (${best.pct}%).` : '';
+      return `${st.pct}% — ${fmtHours(st.doneHours)} encaissées sur ${fmtHours(st.plannedHours)}. Là, je me tais.${bestNote} ${rName} (${st.rival.pct}%) regarde tes chiffres en silence. Tu peux te servir un verre.`;
+    }
+
+    /* =========================================================================
+       7. RENDERERS (RIVAL BANNER, DAY, WEEK+BILAN, MONTH, YEAR)
+    ========================================================================= */
+    function renderRivalBanner() {
+      const todayISO = toISODate(new Date());
+      const todayOccs = getOccurrences(todayISO, todayISO);
+      const yourDone = todayOccs.filter(o => o.completed).length;
+      const yourPct = todayOccs.length ? Math.round((yourDone / todayOccs.length) * 100) : 0;
+      const rival = computeRivalForDay(todayISO);
+
+      let statusLine = rival.activeNow
+        ? `${rival.name} est actuellement en session focus.`
+        : rival.lastFinishedAgo !== null
+          ? `${rival.name} a validé un bloc il y a ${Math.max(4, rival.lastFinishedAgo)} min.`
+          : `${rival.name} prépare son prochain créneau.`;
+
+      let taunt = '';
+      if (todayOccs.length === 0) {
+        taunt = `<strong>${escapeHtml(rival.name)}</strong> a déjà bouclé <strong>${rival.blocksDone}/${rival.blocksTotal} blocs</strong> aujourd'hui (${fmtHours(rival.doneHours)}). Et toi, t'as même pas encore posé ton planning du jour.`;
+      } else if (yourPct < rival.pct - 10) {
+        taunt = `Tu vois, <strong>${escapeHtml(rival.name)}</strong> a déjà plié <strong>${rival.blocksDone}/${rival.blocksTotal} sessions</strong> (${rival.pct}%). Toi t'es à <strong>${yourPct}%</strong>. Il est pas plus malin, il a juste commencé.`;
+      } else if (yourPct < rival.pct) {
+        taunt = `Coude à coude : <strong>${escapeHtml(rival.name)}</strong> est juste devant (${rival.pct}% vs tes ${yourPct}%). Coche une tâche maintenant et tu reprends la main.`;
+      } else {
+        taunt = `Tu mènes le duel du jour face à <strong>${escapeHtml(rival.name)}</strong> (${yourPct}% vs ${rival.pct}%). Ne relâche pas, il lui reste encore ${Math.max(0, rival.blocksTotal - rival.blocksDone)} bloc(s).`;
+      }
+
+      document.getElementById('rivalBanner').innerHTML = `
+        <div class="rival-who">
+          <div class="live-dot"></div>
+          <div>
+            <div class="rival-text">${taunt}</div>
+            <div class="rival-status">${escapeHtml(statusLine)}</div>
+          </div>
+        </div>
+        <div class="duel-bars">
+          <div class="duel-row">
+            <span>Toi</span>
+            <div class="bar-track"><div class="bar-fill-you" style="width:${yourPct}%"></div></div>
+            <span style="text-align:right;color:var(--gold-soft);font-weight:600;">${yourPct}%</span>
+          </div>
+          <div class="duel-row">
+            <span>${escapeHtml(rival.name)}</span>
+            <div class="bar-track"><div class="bar-fill-rival" style="width:${rival.pct}%"></div></div>
+            <span style="text-align:right;">${rival.pct}%</span>
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="openSettingsModal()">Changer rival</button>
+      `;
+    }
+
+    function renderDayView() {
+      const iso = toISODate(focusDate);
+      const occs = getOccurrences(iso, iso);
+      const done = occs.filter(o => o.completed);
+      const undone = occs.filter(o => !o.completed);
+      const totalH = occs.reduce((s, o) => s + durationHours(o.startTime, o.endTime), 0);
+      const doneH = done.reduce((s, o) => s + durationHours(o.startTime, o.endTime), 0);
+      const pct = occs.length ? Math.round((done.length / occs.length) * 100) : 0;
+
+      document.getElementById('periodHeading').textContent = focusDate.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('subbarRight').innerHTML = `
+        <button class="btn btn-sm btn-primary" onclick="openTaskModal(null, '${iso}')">+ Ajouter aujourd'hui</button>
+      `;
+
+      // Build hourly slots (06:00 -> 23:00)
+      const hoursHtml = [];
+      for (let hr = 6; hr <= 23; hr++) {
+        const hh = String(hr).padStart(2, '0');
+        const inHour = occs.filter(o => Number((o.startTime || '09:00').split(':')[0]) === hr);
+        const blocks = inHour.map(o => `
+          <div class="timeline-block ${o.completed ? 'done' : ''}" style="border-left-color:${o.subjectColor || PALETTE[0]}" onclick='openTaskModalByRef(${JSON.stringify(o.id)})'>
+            <div>
+              <div class="tb-title" style="font-weight:600;font-size:0.88rem;">${escapeHtml(o.title)}</div>
+              <div style="font-size:0.73rem;color:var(--kraft);margin-top:2px;">
+                ${o.startTime} – ${o.endTime} · ${escapeHtml(o.subjectName || 'Libre')} ${o.seriesId ? '· ↻' : ''}
+              </div>
+            </div>
+            <span class="prio-pill prio-${o.priority}">${prioLabel(o.priority)}</span>
+          </div>
+        `).join('');
+
+        hoursHtml.push(`
+          <div class="timeline-hour">
+            <div class="hour-label">${hh}:00</div>
+            <div class="hour-slot">${blocks}</div>
+          </div>
+        `);
+      }
+
+      // Priority-sorted checklist (Obligatoire -> Important -> Facultatif, undone first)
+      const prioRank = { obligatoire: 0, important: 1, facultatif: 2 };
+      const sortedTodo = [...occs].sort((a, b) =>
+        (Number(a.completed) - Number(b.completed)) ||
+        (prioRank[a.priority] - prioRank[b.priority]) ||
+        a.startTime.localeCompare(b.startTime)
+      );
+
+      const todoHtml = sortedTodo.length ? sortedTodo.map(o => `
+        <div class="todo-item ${o.completed ? 'done' : ''}">
+          <button class="check-btn ${o.completed ? 'checked' : ''}" onclick='toggleByRef(${JSON.stringify(o.id)})' title="Valider cette séance">
+            ${o.completed ? '✓' : ''}
+          </button>
+          <div class="todo-body">
+            <div class="todo-title">${escapeHtml(o.title)}</div>
+            <div class="todo-meta">
+              <span class="subject-tag">
+                <span class="subject-dot" style="background:${o.subjectColor || PALETTE[0]}"></span>
+                ${escapeHtml(o.subjectName || 'Libre')}
+              </span>
+              <span>${o.startTime}–${o.endTime} (${fmtHours(durationHours(o.startTime, o.endTime))})</span>
+              <span class="prio-pill prio-${o.priority}">${prioLabel(o.priority)}</span>
+            </div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" title="Modifier" onclick='openTaskModalByRef(${JSON.stringify(o.id)})'>✎</button>
+            <button class="icon-btn" title="Reporter à demain" onclick='quickPostponeTomorrow(${JSON.stringify(o.id)})'>↷</button>
+          </div>
+        </div>
+      `).join('') : `
+        <div class="empty-state">
+          <div class="serif">Table rase pour cette journée</div>
+          <p style="font-size:0.83rem;margin-bottom:14px;">Ajoute tes matières au fil de l'eau ou programme ta première session.</p>
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal(null, '${iso}')">+ Planifier une session</button>
+        </div>
+      `;
+
+      window._renderedOccs = occs;
+
+      document.getElementById('viewRoot').innerHTML = `
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-label">Progression du jour</div>
+            <div class="kpi-val">${pct}%</div>
+            <div class="bar-track" style="margin-top:8px;"><div class="bar-fill-you" style="width:${pct}%"></div></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Heures réellement validées</div>
+            <div class="kpi-val">${fmtHours(doneH)}</div>
+            <div class="kpi-sub">sur ${fmtHours(totalH)} prévues</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Tâches cochées</div>
+            <div class="kpi-val">${done.length} / ${occs.length}</div>
+            <div class="kpi-sub">${undone.length} restante(s)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Obligations fixes</div>
+            <div class="kpi-val">${occs.filter(o => o.priority === 'obligatoire' && o.completed).length} / ${occs.filter(o => o.priority === 'obligatoire').length}</div>
+            <div class="kpi-sub">indispensables du jour</div>
+          </div>
+        </div>
+
+        <div class="day-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Timeline de la journée</div>
+                <div class="card-subtitle">Clique sur un créneau pour l'éditer</div>
+              </div>
+              <span class="script" style="font-size:1.55rem;color:var(--gold);">Tempo</span>
+            </div>
+            <div class="timeline-wrap">${hoursHtml.join('')}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Objectifs & Checklist</div>
+                <div class="card-subtitle">Seules les cases cochées comptent dans ton bilan</div>
+              </div>
+              <button class="btn btn-sm" onclick="openSubjectsModal()">Matières (${state.subjects.length})</button>
+            </div>
+            <div class="todo-list">${todoHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeekView() {
+      const monday = getMonday(focusDate);
+      const mondayISO = toISODate(monday);
+      const sundayISO = addDaysISO(mondayISO, 6);
+      const todayISO = toISODate(new Date());
+      const occs = getOccurrences(mondayISO, sundayISO);
+      window._renderedOccs = occs;
+
+      document.getElementById('periodHeading').textContent =
+        `Semaine du ${monday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} au ${parseISODate(sundayISO).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+      document.getElementById('subbarRight').innerHTML = `
+        <button class="btn btn-sm" onclick="saveWeeklySnapshot('${mondayISO}')">Archiver ce bilan</button>
+        <button class="btn btn-sm btn-primary" onclick="openTaskModal(null, '${mondayISO}')">+ Nouvelle tâche</button>
+      `;
+
+      // 7-day columns with Drag & Drop
+      const colsHtml = [];
+      for (let i = 0; i < 7; i++) {
+        const dISO = addDaysISO(mondayISO, i);
+        const dObj = parseISODate(dISO);
+        const dayOccs = occs.filter(o => o.date === dISO);
+        const cards = dayOccs.map(o => `
+          <div class="mini-task ${o.completed ? 'done' : ''}"
+               draggable="true"
+               style="border-left-color:${o.subjectColor || PALETTE[0]}"
+               ondragstart='onDragStart(event, ${JSON.stringify(o.id)})'
+               onclick='openTaskModalByRef(${JSON.stringify(o.id)})'>
+            <div class="mini-task-top">
+              <span class="mini-time">${o.startTime}–${o.endTime}</span>
+              <input type="checkbox" ${o.completed ? 'checked' : ''} style="accent-color:var(--gold);cursor:pointer;"
+                     onclick="event.stopPropagation(); toggleByRef(${JSON.stringify(o.id)})" />
+            </div>
+            <div style="font-weight:500;margin-bottom:3px;">${escapeHtml(o.title)}</div>
+            <div style="font-size:0.68rem;color:var(--kraft);display:flex;justify-content:space-between;">
+              <span>${escapeHtml(o.subjectName || 'Libre')}</span>
+              <span>${o.priority === 'obligatoire' ? '★' : ''}</span>
+            </div>
+          </div>
+        `).join('');
+
+        colsHtml.push(`
+          <div class="week-col ${dISO === todayISO ? 'today' : ''}"
+               ondragover="onDragOver(event)"
+               ondragleave="onDragLeave(event)"
+               ondrop="onDropDay(event, '${dISO}')">
+            <div class="week-col-head" onclick="jumpToDay('${dISO}')">
+              <span class="week-day-name">${WEEKDAYS_SHORT[dObj.getDay()]}</span>
+              <span class="week-day-num">${dObj.getDate()}</span>
+            </div>
+            ${cards || '<div style="font-size:0.74rem;color:var(--muted);padding:12px 4px;text-align:center;">Libre</div>'}
+          </div>
+        `);
+      }
+
+      // Bilan Hebdomadaire
+      const st = computeWeekStats(mondayISO);
+      const tableRows = st.bySubject.length ? st.bySubject.map(r => `
+        <tr>
+          <td>
+            <span class="subject-tag">
+              <span class="subject-dot" style="background:${r.color}"></span>
+              ${escapeHtml(r.name)}
+            </span>
+          </td>
+          <td>${fmtHours(r.plannedHours)}${r.goalHours ? ` <span style="color:var(--muted);font-size:0.73rem;">(obj. ${r.goalHours}h)</span>` : ''}</td>
+          <td style="color:var(--gold-soft);font-weight:600;">${fmtHours(r.doneHours)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="bar-track" style="width:70px;"><div class="bar-fill-you" style="width:${Math.min(100, r.pct)}%"></div></div>
+              <span>${r.pct}%</span>
+            </div>
+          </td>
+          <td style="color:${r.missedSessions ? '#f0a4a4' : 'var(--success)'};">${r.missedSessions}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:18px;">Aucune activité planifiée cette semaine.</td></tr>`;
+
+      const carryoverHtml = st.undoneList.length ? st.undoneList.map(o => `
+        <div class="carryover-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <div>
+              <strong>${escapeHtml(o.title)}</strong>
+              <span style="font-size:0.75rem;color:var(--kraft);"> · ${escapeHtml(o.subjectName || 'Libre')} (${parseISODate(o.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })})</span>
+            </div>
+            <span class="prio-pill prio-${o.priority}">${prioLabel(o.priority)}</span>
+          </div>
+          <div class="carryover-actions">
+            <button class="btn btn-sm" onclick='carryOverNextWeek(${JSON.stringify(o.id)})'>+ Semaine prochaine</button>
+            <input type="date" class="input" id="reprog_${o.id.replace(/[^a-zA-Z0-9]/g, '_')}" value="${addDaysISO(o.date, 1)}" style="width:auto;padding:5px 8px;font-size:0.75rem;" />
+            <button class="btn btn-sm btn-gold" onclick='carryOverExact(${JSON.stringify(o.id)}, "reprog_${o.id.replace(/[^a-zA-Z0-9]/g, '_')}")'>Reprogrammer</button>
+            <button class="btn btn-sm btn-danger" onclick='deleteByRefSingle(${JSON.stringify(o.id)})'>Supprimer</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state" style="padding:20px;"><div class="serif">Aucune tâche en souffrance</div><p style="font-size:0.8rem;">Tout ce qui était prévu a été coché (ou rien n'a été programmé).</p></div>`;
+
+      const historyHtml = state.weeklySnapshots.length ? state.weeklySnapshots.slice(0, 8).map(snap => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid var(--border);margin-bottom:7px;font-size:0.8rem;">
+          <div>
+            <strong>${snap.weekKey}</strong>
+            <span style="color:var(--muted);"> · ${fmtHours(snap.doneHours)} / ${fmtHours(snap.plannedHours)}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span style="color:var(--gold-soft);font-weight:600;">Toi : ${snap.pct}%</span>
+            <span style="color:var(--muted);">${escapeHtml(snap.rivalName || 'Rival')} : ${snap.rivalPct}%</span>
+          </div>
+        </div>
+      `).join('') : `<p class="card-subtitle">Clique sur « Archiver ce bilan » en fin de semaine pour bâtir ton historique.</p>`;
+
+      document.getElementById('viewRoot').innerHTML = `
+        <div class="week-grid">${colsHtml.join('')}</div>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Bilan de la semaine (${st.weekKey})</div>
+              <div class="card-subtitle">Glisse-dépose tes tâches entre les jours ci-dessus · Calcul strict sur séances réellement validées</div>
+            </div>
+            <button class="btn btn-sm btn-gold" onclick="saveWeeklySnapshot('${mondayISO}')">Sauvegarder ce bilan</button>
+          </div>
+
+          <div class="roast-box">
+            <svg class="roast-watermark" viewBox="0 0 64 64"><path d="M23 6c-3 0-5 8-3 18 1 4 2 7 3 9-4 3-7 8-7 13 0 6 4 10 10 11l-4 5h20l-4-5c7-1 12-6 12-13 0-6-4-11-9-13 2-5 4-13 2-20-1-4-4-5-6-2-2 3-4 10-5 15-1-6-3-13-5-16-1-2-3-2-4-2z"/></svg>
+            <div class="roast-label">Verdict sans filtre · Duel contre ${escapeHtml(st.rival.name)} (${st.rival.pct}%)</div>
+            <div class="roast-quote">« ${escapeHtml(st.roast)} »</div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><div class="kpi-label">Heures prévues</div><div class="kpi-val">${fmtHours(st.plannedHours)}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Heures effectuées</div><div class="kpi-val">${fmtHours(st.doneHours)}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Taux global</div><div class="kpi-val">${st.pct}%</div><div class="kpi-sub">${escapeHtml(st.rival.name)} : ${st.rival.pct}%</div></div>
+            <div class="kpi-box"><div class="kpi-label">Tâches</div><div class="kpi-val">${st.doneCount}✓ / ${st.undoneCount}✕</div><div class="kpi-sub">${st.postponedCount} report(s)</div></div>
+          </div>
+
+          <div class="bilan-grid">
+            <div>
+              <h3 class="serif" style="font-size:1.02rem;margin-bottom:10px;">Comparaison par matière</h3>
+              <table class="data-table">
+                <thead><tr><th>Matière</th><th>Prévu</th><th>Réalisé</th><th>Progression</th><th>Manquées</th></tr></thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+
+              <h3 class="serif" style="font-size:1.02rem;margin:22px 0 10px;">Historique des anciens bilans</h3>
+              ${historyHtml}
+            </div>
+
+            <div>
+              <h3 class="serif" style="font-size:1.02rem;margin-bottom:6px;">Report manuel des tâches non terminées</h3>
+              <p class="card-subtitle" style="margin-bottom:12px;">Aucun report automatique : décide explicitement pour chaque séance manquée.</p>
+              ${carryoverHtml}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMonthView() {
+      const y = focusDate.getFullYear();
+      const m = focusDate.getMonth();
+      const firstOfMonth = new Date(y, m, 1, 12, 0, 0);
+      const lastOfMonth = new Date(y, m + 1, 0, 12, 0, 0);
+      const gridStart = getMonday(firstOfMonth);
+      const gridStartISO = toISODate(gridStart);
+      const gridEndISO = addDaysISO(gridStartISO, 41);
+      const todayISO = toISODate(new Date());
+
+      const occs = getOccurrences(gridStartISO, gridEndISO);
+      window._renderedOccs = occs;
+
+      document.getElementById('periodHeading').textContent =
+        firstOfMonth.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      document.getElementById('subbarRight').innerHTML = `
+        <button class="btn btn-sm btn-primary" onclick="openTaskModal(null, '${selectedMonthDayISO}')">+ Ajouter le ${parseISODate(selectedMonthDayISO).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</button>
+      `;
+
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const dISO = addDaysISO(gridStartISO, i);
+        const dObj = parseISODate(dISO);
+        const inMonth = dObj.getMonth() === m;
+        const dayOccs = occs.filter(o => o.date === dISO);
+        const pills = dayOccs.slice(0, 3).map(o => `
+          <div class="mc-pill ${o.completed ? 'done' : ''}"
+               draggable="true"
+               style="border-left-color:${o.subjectColor || PALETTE[0]}"
+               ondragstart='event.stopPropagation(); onDragStart(event, ${JSON.stringify(o.id)})'>
+            ${escapeHtml(o.title)}
+          </div>
+        `).join('');
+        const extra = dayOccs.length > 3 ? `<div style="font-size:0.65rem;color:var(--gold);">+${dayOccs.length - 3} autres</div>` : '';
+
+        cells.push(`
+          <div class="month-cell ${inMonth ? '' : 'other-month'} ${dISO === selectedMonthDayISO ? 'selected' : ''} ${dISO === todayISO ? 'today-cell' : ''}"
+               onclick="selectMonthDay('${dISO}')"
+               ondragover="onDragOver(event)"
+               ondragleave="onDragLeave(event)"
+               ondrop="onDropDay(event, '${dISO}')">
+            <div class="mc-head">
+              <span class="mc-num">${dObj.getDate()}</span>
+              ${dayOccs.length ? `<span style="font-size:0.65rem;color:var(--muted);">${dayOccs.filter(x => x.completed).length}/${dayOccs.length}</span>` : ''}
+            </div>
+            ${pills}${extra}
+          </div>
+        `);
+      }
+
+      // Monthly objectives summary (strictly within month bounds)
+      const monthStartISO = toISODate(firstOfMonth);
+      const monthEndISO = toISODate(lastOfMonth);
+      const monthOnly = occs.filter(o => o.date >= monthStartISO && o.date <= monthEndISO);
+      const subTotals = new Map();
+      for (const o of monthOnly) {
+        const key = o.subjectName || 'Libre';
+        if (!subTotals.has(key)) subTotals.set(key, { name: key, color: o.subjectColor || PALETTE[0], doneH: 0, plannedH: 0, doneC: 0, totalC: 0 });
+        const row = subTotals.get(key);
+        const h = durationHours(o.startTime, o.endTime);
+        row.plannedH += h;
+        row.totalC++;
+        if (o.completed) { row.doneH += h; row.doneC++; }
+      }
+
+      const selectedDayOccs = occs.filter(o => o.date === selectedMonthDayISO);
+      const sideList = selectedDayOccs.length ? selectedDayOccs.map(o => `
+        <div class="todo-item ${o.completed ? 'done' : ''}" style="padding:10px;">
+          <button class="check-btn ${o.completed ? 'checked' : ''}" onclick='toggleByRef(${JSON.stringify(o.id)})'>${o.completed ? '✓' : ''}</button>
+          <div class="todo-body" style="cursor:pointer;" onclick='openTaskModalByRef(${JSON.stringify(o.id)})'>
+            <div class="todo-title" style="font-size:0.86rem;">${escapeHtml(o.title)}</div>
+            <div class="todo-meta"><span>${o.startTime}–${o.endTime}</span> · <span>${escapeHtml(o.subjectName || 'Libre')}</span></div>
+          </div>
+        </div>
+      `).join('') : `<p class="card-subtitle">Aucune activité ce jour-là.</p>`;
+
+      const monthGoalRows = Array.from(subTotals.values()).map(r => {
+        const pct = r.plannedH ? Math.round((r.doneH / r.plannedH) * 100) : 0;
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.79rem;margin-bottom:4px;">
+              <span><span class="subject-dot" style="display:inline-block;background:${r.color};margin-right:5px;"></span>${escapeHtml(r.name)}</span>
+              <span style="color:var(--gold-soft);">${fmtHours(r.doneH)} / ${fmtHours(r.plannedH)} (${pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-you" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') || '<p class="card-subtitle">Aucune matière planifiée ce mois-ci.</p>';
+
+      document.getElementById('viewRoot').innerHTML = `
+        <div class="month-layout">
+          <div class="card">
+            <div class="month-weekdays">
+              <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+            </div>
+            <div class="month-grid">${cells.join('')}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${parseISODate(selectedMonthDayISO).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+                  <div class="card-subtitle">Détail du jour sélectionné</div>
+                </div>
+                <button class="btn btn-sm" onclick="jumpToDay('${selectedMonthDayISO}')">Ouvrir</button>
+              </div>
+              <div class="todo-list">${sideList}</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Progression du mois</div>
+              </div>
+              ${monthGoalRows}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderYearView() {
+      const y = focusDate.getFullYear();
+      const occs = getOccurrences(`${y}-01-01`, `${y}-12-31`);
+      const byDay = new Map();
+      let totalH = 0, doneH = 0;
+
+      for (const o of occs) {
+        const h = durationHours(o.startTime, o.endTime);
+        totalH += h;
+        if (o.completed) doneH += h;
+        if (!byDay.has(o.date)) byDay.set(o.date, { total: 0, done: 0 });
+        const d = byDay.get(o.date);
+        d.total++;
+        if (o.completed) d.done++;
+      }
+
+      document.getElementById('periodHeading').textContent = `Année ${y}`;
+      document.getElementById('subbarRight').innerHTML = `
+        <span class="card-subtitle" style="font-size:0.84rem;">Validé cette année : <strong style="color:var(--gold-soft);">${fmtHours(doneH)}</strong> / ${fmtHours(totalH)}</span>
+      `;
+
+      const monthsHtml = [];
+      for (let m = 0; m < 12; m++) {
+        const first = new Date(y, m, 1, 12, 0, 0);
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const leadEmpty = first.getDay() === 0 ? 6 : first.getDay() - 1;
+        const cells = [];
+        for (let e = 0; e < leadEmpty; e++) cells.push('<div></div>');
+        let mDone = 0, mTotal = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = byDay.get(iso);
+          let cls = '';
+          if (info) {
+            mTotal += info.total;
+            mDone += info.done;
+            const ratio = info.done / info.total;
+            cls = ratio >= 0.85 ? 'lvl-3' : info.done > 0 ? 'lvl-2' : 'lvl-1';
+          }
+          cells.push(`<div class="ym-day ${cls}" title="${iso}${info ? ` · ${info.done}/${info.total} validées` : ''}" onclick="jumpToDay('${iso}')">${d}</div>`);
+        }
+        monthsHtml.push(`
+          <div class="year-month-card">
+            <div class="ym-title" onclick="jumpToMonth(${y}, ${m})">
+              <span>${first.toLocaleDateString('fr-FR', { month: 'long' })}</span>
+              <span style="font-size:0.75rem;color:var(--gold);font-family:'Plus Jakarta Sans';">${mTotal ? `${Math.round((mDone / mTotal) * 100)}%` : '—'}</span>
+            </div>
+            <div class="ym-days">${cells.join('')}</div>
+          </div>
+        `);
+      }
+
+      document.getElementById('viewRoot').innerHTML = `<div class="year-grid">${monthsHtml.join('')}</div>`;
+    }
+
+    function renderAll() {
+      renderRivalBanner();
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === currentView);
+      });
+      if (currentView === 'day') renderDayView();
+      else if (currentView === 'week') renderWeekView();
+      else if (currentView === 'month') renderMonthView();
+      else renderYearView();
+    }
+
+    /* =========================================================================
+       8. INTERACTIONS, MODALS & DRAG-AND-DROP
+    ========================================================================= */
+    function prioLabel(p) {
+      return p === 'obligatoire' ? 'Fixe' : p === 'important' ? 'Important' : 'Facultatif';
+    }
+
+    function findRenderedOcc(id) {
+      return (window._renderedOccs || []).find(o => o.id === id);
+    }
+
+    window.toggleByRef = id => { const o = findRenderedOcc(id); if (o) toggleTaskCompletion(o); };
+    window.quickPostponeTomorrow = id => { const o = findRenderedOcc(id); if (o) moveOccurrenceToDate(o, addDaysISO(o.date, 1), true); };
+    window.carryOverNextWeek = id => { const o = findRenderedOcc(id); if (o) moveOccurrenceToDate(o, addDaysISO(o.date, 7), true); };
+    window.carryOverExact = (id, inputId) => {
+      const o = findRenderedOcc(id);
+      const val = document.getElementById(inputId)?.value;
+      if (o && val) moveOccurrenceToDate(o, val, true);
+    };
+    window.deleteByRefSingle = id => { const o = findRenderedOcc(id); if (o) deleteOccurrence(o, 'single'); };
+
+    window.jumpToDay = iso => { focusDate = parseISODate(iso); currentView = 'day'; renderAll(); };
+    window.jumpToMonth = (y, m) => { focusDate = new Date(y, m, 1, 12, 0, 0); selectedMonthDayISO = toISODate(focusDate); currentView = 'month'; renderAll(); };
+    window.selectMonthDay = iso => { selectedMonthDayISO = iso; renderMonthView(); };
+
+    let draggedOccId = null;
+    window.onDragStart = (e, id) => { draggedOccId = id; e.dataTransfer.setData('text/plain', id); };
+    window.onDragOver = e => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); };
+    window.onDragLeave = e => { e.currentTarget.classList.remove('drag-over'); };
+    window.onDropDay = (e, targetDateISO) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const occ = findRenderedOcc(draggedOccId || e.dataTransfer.getData('text/plain'));
+      draggedOccId = null;
+      if (occ) moveOccurrenceToDate(occ, targetDateISO, false);
+    };
+
+    window.saveWeeklySnapshot = mondayISO => {
+      const st = computeWeekStats(mondayISO);
+      const snap = {
+        weekKey: st.weekKey,
+        mondayISO,
+        savedAt: new Date().toISOString(),
+        plannedHours: st.plannedHours,
+        doneHours: st.doneHours,
+        pct: st.pct,
+        rivalName: st.rival.name,
+        rivalPct: st.rival.pct
+      };
+      state.weeklySnapshots = [snap, ...state.weeklySnapshots.filter(s => s.weekKey !== st.weekKey)];
+      saveState();
+      renderWeekView();
+      toast(`Bilan ${st.weekKey} archivé`);
+    };
+
+    /* --- TASK MODAL --- */
+    function buildSwatches(containerId, activeColor, onPick) {
+      document.getElementById(containerId).innerHTML = PALETTE.map(c => `
+        <div class="swatch ${c === activeColor ? 'active' : ''}" style="background:${c}" onclick="(${onPick.toString()})('${c}')"></div>
+      `).join('');
+    }
+
+    function setTaskColor(c) {
+      selectedTaskColor = c;
+      buildSwatches('taskSwatches', selectedTaskColor, setTaskColor);
+    }
+
+    function setMgrColor(c) {
+      selectedMgrColor = c;
+      buildSwatches('mgrSwatches', selectedMgrColor, setMgrColor);
+    }
+
+    function populateSubjectSelect(selectedName = '') {
+      const sel = document.getElementById('fSubjectSelect');
+      const opts = state.subjects.map(s => `<option value="sub:${s.id}">${escapeHtml(s.name)}</option>`);
+      opts.push(`<option value="__new__">+ Nouvelle matière / saisie libre...</option>`);
+      sel.innerHTML = opts.join('');
+
+      const match = state.subjects.find(s => s.name === selectedName);
+      if (match) {
+        sel.value = `sub:${match.id}`;
+      } else {
+        sel.value = '__new__';
+        document.getElementById('fNewSubjectName').value = selectedName || '';
+      }
+      toggleNewSubjectBox();
+    }
+
+    function toggleNewSubjectBox() {
+      const isNew = document.getElementById('fSubjectSelect').value === '__new__';
+      document.getElementById('newSubjectFields').style.display = isNew ? 'flex' : 'none';
+      document.getElementById('newSubjectFields').style.flexDirection = 'column';
+    }
+
+    function renderWeekdayPicker(activeDays = []) {
+      document.getElementById('weekdayPicker').innerHTML = WEEKDAYS_ORDER.map(wd => `
+        <button type="button" class="wd-btn ${activeDays.includes(wd) ? 'active' : ''}" data-wd="${wd}" onclick="this.classList.toggle('active')">
+          ${WEEKDAYS_SHORT[wd].slice(0, 2)}
+        </button>
+      `).join('');
+    }
+
+    window.openTaskModalByRef = id => {
+      const occ = findRenderedOcc(id);
+      if (occ) openTaskModal(occ);
+    };
+
+    function openTaskModal(occ = null, defaultDateISO = null) {
+      const isEdit = Boolean(occ);
+      document.getElementById('taskModalTitle').textContent = isEdit ? 'Modifier l\'activité' : 'Nouvelle activité';
+      document.getElementById('editTaskId').value = isEdit ? occ.id : '';
+      document.getElementById('editSeriesId').value = isEdit && occ.seriesId ? occ.seriesId : '';
+      document.getElementById('editOccurrenceDate').value = isEdit && occ.occurrenceDate ? occ.occurrenceDate : '';
+      document.getElementById('deleteTaskBtn').style.display = isEdit ? 'inline-flex' : 'none';
+      document.getElementById('recurrenceScopeBox').style.display = (isEdit && occ.seriesId) ? 'flex' : 'none';
+
+      document.getElementById('fTitle').value = isEdit ? occ.title : '';
+      document.getElementById('fDate').value = isEdit ? occ.date : (defaultDateISO || toISODate(focusDate));
+      document.getElementById('fKind').value = isEdit ? (occ.kind || 'tache') : 'tache';
+      document.getElementById('fStart').value = isEdit ? occ.startTime : '09:00';
+      document.getElementById('fEnd').value = isEdit ? occ.endTime : '10:30';
+      document.getElementById('fPriority').value = isEdit ? occ.priority : 'important';
+
+      selectedTaskColor = (isEdit && occ.subjectColor) ? occ.subjectColor : PALETTE[state.subjects.length % PALETTE.length];
+      buildSwatches('taskSwatches', selectedTaskColor, setTaskColor);
+      populateSubjectSelect(isEdit ? occ.subjectName : '');
+      document.getElementById('fSaveSubject').checked = state.subjects.length === 0;
+      document.getElementById('fNewSubjectGoal').value = '';
+      document.getElementById('fNewSubjectGoalWrap').style.display = document.getElementById('fSaveSubject').checked ? 'flex' : 'none';
+
+      const series = isEdit && occ.seriesId ? state.series.find(s => s.id === occ.seriesId) : null;
+      document.getElementById('fIsRecurring').checked = Boolean(series);
+      document.getElementById('recurrenceOptions').style.display = series ? 'flex' : 'none';
+      document.getElementById('recurrenceOptions').style.flexDirection = 'column';
+      document.getElementById('fRecEnd').value = series && series.endDate ? series.endDate : '';
+      const defaultWd = parseISODate(document.getElementById('fDate').value).getDay();
+      renderWeekdayPicker(series ? series.daysOfWeek : [defaultWd]);
+
+      openModal('taskModal');
+    }
+
+    document.getElementById('fSubjectSelect').addEventListener('change', toggleNewSubjectBox);
+    document.getElementById('fSaveSubject').addEventListener('change', e => {
+      document.getElementById('fNewSubjectGoalWrap').style.display = e.target.checked ? 'flex' : 'none';
+    });
+    document.getElementById('fIsRecurring').addEventListener('change', e => {
+      const box = document.getElementById('recurrenceOptions');
+      box.style.display = e.target.checked ? 'flex' : 'none';
+      box.style.flexDirection = 'column';
+    });
+
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('fTitle').value.trim();
+      const date = document.getElementById('fDate').value;
+      const startTime = document.getElementById('fStart').value;
+      const endTime = document.getElementById('fEnd').value;
+      const priority = document.getElementById('fPriority').value;
+      const kind = document.getElementById('fKind').value;
+      const isRec = document.getElementById('fIsRecurring').checked;
+      const recEnd = document.getElementById('fRecEnd').value || null;
+      const daysOfWeek = Array.from(document.querySelectorAll('#weekdayPicker .wd-btn.active')).map(b => Number(b.dataset.wd));
+
+      // Resolve subject (saved OR one-off unsaved)
+      let subjectId = null, subjectName = 'Libre', subjectColor = selectedTaskColor;
+      const selVal = document.getElementById('fSubjectSelect').value;
+      if (selVal.startsWith('sub:')) {
+        const sub = state.subjects.find(s => s.id === selVal.slice(4));
+        if (sub) { subjectId = sub.id; subjectName = sub.name; subjectColor = sub.color; }
+      } else {
+        const rawName = document.getElementById('fNewSubjectName').value.trim() || 'Libre';
+        subjectName = rawName;
+        const saveSub = document.getElementById('fSaveSubject').checked && rawName !== 'Libre';
+        if (saveSub) {
+          let existing = state.subjects.find(s => s.name.toLowerCase() === rawName.toLowerCase());
+          if (!existing) {
+            existing = {
+              id: uid('sub'),
+              name: rawName,
+              color: selectedTaskColor,
+              weeklyGoalHours: Number(document.getElementById('fNewSubjectGoal').value) || 0
+            };
+            state.subjects.push(existing);
+          }
+          subjectId = existing.id;
+          subjectColor = existing.color;
+        }
+      }
+
+      const editId = document.getElementById('editTaskId').value;
+      const editSeriesId = document.getElementById('editSeriesId').value;
+      const editOccDate = document.getElementById('editOccurrenceDate').value;
+      const scope = document.querySelector('input[name="recScope"]:checked')?.value || 'single';
+
+      const basePayload = { title, subjectId, subjectName, subjectColor, date, startTime, endTime, priority, kind };
+
+      if (!editId) {
+        // CREATE NEW
+        if (isRec) {
+          state.series.push({
+            id: uid('ser'),
+            ...basePayload,
+            daysOfWeek: daysOfWeek.length ? daysOfWeek : [parseISODate(date).getDay()],
+            startDate: date,
+            endDate: recEnd
+          });
+        } else {
+          state.tasks.push({
+            id: uid('tsk'),
+            seriesId: null,
+            occurrenceDate: null,
+            ...basePayload,
+            completed: false,
+            postponedCount: 0,
+            isDeletedOverride: false
+          });
+        }
+      } else if (!editSeriesId) {
+        // EDIT STANDALONE (possibly converting to recurring)
+        const existing = state.tasks.find(t => t.id === editId);
+        if (isRec) {
+          state.tasks = state.tasks.filter(t => t.id !== editId);
+          state.series.push({
+            id: uid('ser'),
+            ...basePayload,
+            daysOfWeek: daysOfWeek.length ? daysOfWeek : [parseISODate(date).getDay()],
+            startDate: date,
+            endDate: recEnd
+          });
+        } else if (existing) {
+          Object.assign(existing, basePayload);
+        }
+      } else {
+        // EDIT RECURRING OCCURRENCE
+        if (!isRec) {
+          // Convert recurring -> one-off
+          const occ = findRenderedOcc(editId) || { id: editId, seriesId: editSeriesId, occurrenceDate: editOccDate, date, isVirtual: editId.startsWith('virt::') };
+          deleteOccurrence(occ, scope);
+          state.tasks.push({
+            id: uid('tsk'),
+            seriesId: null,
+            occurrenceDate: null,
+            ...basePayload,
+            completed: false,
+            postponedCount: 0,
+            isDeletedOverride: false
+          });
+        } else if (scope === 'single') {
+          if (editId.startsWith('virt::')) {
+            state.tasks.push({
+              id: uid('tsk'),
+              seriesId: editSeriesId,
+              occurrenceDate: editOccDate,
+              ...basePayload,
+              completed: false,
+              postponedCount: 0,
+              isDeletedOverride: false
+            });
+          } else {
+            const ov = state.tasks.find(t => t.id === editId);
+            if (ov) Object.assign(ov, basePayload);
+          }
+        } else {
+          // Update all future occurrences without touching past completed states
+          const oldSeries = state.series.find(s => s.id === editSeriesId);
+          const cutoff = editOccDate || date;
+          if (oldSeries) {
+            const prevDay = addDaysISO(cutoff, -1);
+            if (prevDay < oldSeries.startDate) {
+              state.series = state.series.filter(s => s.id !== oldSeries.id);
+            } else {
+              oldSeries.endDate = prevDay;
+            }
+          }
+          state.tasks = state.tasks.filter(t => !(t.seriesId === editSeriesId && t.date >= cutoff && !t.completed));
+          state.series.push({
+            id: uid('ser'),
+            ...basePayload,
+            daysOfWeek: daysOfWeek.length ? daysOfWeek : [parseISODate(date).getDay()],
+            startDate: date,
+            endDate: recEnd
+          });
+        }
+      }
+
+      saveState();
+      closeModal('taskModal');
+      renderAll();
+      toast('Planning mis à jour');
+    });
+
+    document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+      const editId = document.getElementById('editTaskId').value;
+      const scope = document.querySelector('input[name="recScope"]:checked')?.value || 'single';
+      const occ = findRenderedOcc(editId);
+      if (occ) deleteOccurrence(occ, scope);
+      closeModal('taskModal');
+    });
+
+    /* --- SUBJECTS MANAGER MODAL --- */
+    function renderSubjectsManager() {
+      buildSwatches('mgrSwatches', selectedMgrColor, setMgrColor);
+      const list = document.getElementById('subjectsList');
+      if (!state.subjects.length) {
+        list.innerHTML = `<div class="empty-state" style="padding:20px;"><div class="serif">Aucune matière enregistrée</div><p style="font-size:0.8rem;">Ajoute-en une ci-dessus ou directement en créant une tâche.</p></div>`;
+        return;
+      }
+      list.innerHTML = state.subjects.map(s => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="subject-dot" style="width:11px;height:11px;background:${s.color}"></span>
+            <div>
+              <div style="font-weight:500;font-size:0.9rem;">${escapeHtml(s.name)}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${s.weeklyGoalHours ? `Objectif : ${s.weeklyGoalHours}h / semaine` : 'Sans quota fixe'}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="removeSubject('${s.id}')">Retirer</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeSubject = id => {
+      state.subjects = state.subjects.filter(s => s.id !== id);
+      saveState();
+      renderSubjectsManager();
+      renderAll();
+    };
+
+    function openSubjectsModal() {
+      renderSubjectsManager();
+      openModal('subjectsModal');
+    }
+
+    document.getElementById('addSubjectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('mgrSubName').value.trim();
+      const goal = Number(document.getElementById('mgrSubGoal').value) || 0;
+      if (!name) return;
+      state.subjects.push({ id: uid('sub'), name, color: selectedMgrColor, weeklyGoalHours: goal });
+      document.getElementById('mgrSubName').value = '';
+      document.getElementById('mgrSubGoal').value = '';
+      selectedMgrColor = PALETTE[state.subjects.length % PALETTE.length];
+      saveState();
+      renderSubjectsManager();
+      renderAll();
+      toast(`Matière « ${name} » enregistrée`);
+    });
+
+    /* --- SETTINGS, GOOGLE DRIVE SYNC & JSON BACKUP --- */
+    function openSettingsModal() {
+      document.getElementById('setRivalName').value = state.rival.name || 'Soren';
+      document.getElementById('setRivalIntensity').value = state.rival.intensity || 'realiste';
+      document.getElementById('setDriveClientId').value = state.driveClientId || '';
+      openModal('settingsModal');
+    }
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.rival.name = document.getElementById('setRivalName').value.trim() || 'Soren';
+      state.rival.intensity = document.getElementById('setRivalIntensity').value;
+      state.driveClientId = document.getElementById('setDriveClientId').value.trim();
+      saveState();
+      closeModal('settingsModal');
+      renderAll();
+      toast('Préférences enregistrées');
+    });
+
+    async function findDriveFile() {
+      const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      const data = await res.json();
+      return data.files && data.files.length ? data.files[0] : null;
+    }
+
+    async function pullFromDrive() {
+      const file = await findDriveFile();
+      if (!file) return pushToDrive();
+      driveFileId = file.id;
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      if (!res.ok) return;
+      const remote = await res.json();
+      if (remote && remote.updatedAt && remote.updatedAt > state.updatedAt) {
+        state = { ...defaultState(), ...remote, driveClientId: state.driveClientId };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        toast('Données synchronisées depuis Google Drive');
+      } else {
+        await pushToDrive();
+      }
+    }
+
+    async function pushToDrive() {
+      if (!driveAccessToken) return;
+      if (!driveFileId) {
+        const existing = await findDriveFile();
+        driveFileId = existing ? existing.id : null;
+      }
+      const metadata = { name: DRIVE_FILENAME, mimeType: 'application/json' };
+      const bodyPayload = JSON.stringify(state, null, 2);
+      const boundary = 'nocturne_boundary_79';
+      const multipart =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${bodyPayload}\r\n--${boundary}--`;
+
+      const url = driveFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+      const res = await fetch(url, {
+        method: driveFileId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${driveAccessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body: multipart
+      });
+      if (res.ok) {
+        const json = await res.json();
+        driveFileId = json.id;
+        document.getElementById('syncStatusText').textContent = 'Google Drive synchronisé';
+      }
+    }
+
+    document.getElementById('connectDriveBtn').addEventListener('click', () => {
+      const clientId = document.getElementById('setDriveClientId').value.trim() || state.driveClientId;
+      if (!clientId) return toast('Renseigne ton Google OAuth Client ID d\'abord');
+      state.driveClientId = clientId;
+      saveState(false);
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        return toast('Script Google Identity non chargé (vérifie ta connexion)');
+      }
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: async resp => {
+          if (resp.error) return toast('Erreur OAuth Google Drive');
+          driveAccessToken = resp.access_token;
+          document.getElementById('syncStatusText').textContent = 'Connecté à Google Drive';
+          await pullFromDrive();
+          toast('Google Drive connecté');
+        }
+      });
+      tokenClient.requestAccessToken();
+    });
+
+    document.getElementById('syncDriveNowBtn').addEventListener('click', async () => {
+      if (!driveAccessToken) return toast('Connecte Google Drive d\'abord');
+      await pullFromDrive();
+      toast('Synchronisation terminée');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = DRIVE_FILENAME;
+      a.click();
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          toast('Sauvegarde importée');
+        } catch {
+          toast('Fichier JSON invalide');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* --- VINYL FOCUS TIMER (25 min) --- */
+    let focusSec = 25 * 60, focusTimer = null;
+    function updateFocusUI() {
+      const mm = String(Math.floor(focusSec / 60)).padStart(2, '0');
+      const ss = String(focusSec % 60).padStart(2, '0');
+      document.getElementById('focusClock').textContent = `${mm}:${ss}`;
+      document.getElementById('vinylFocusBtn').classList.toggle('spinning', Boolean(focusTimer));
+    }
+    function toggleFocusTimer() {
+      if (focusTimer) {
+        clearInterval(focusTimer);
+        focusTimer = null;
+      } else {
+        focusTimer = setInterval(() => {
+          focusSec--;
+          if (focusSec <= 0) {
+            clearInterval(focusTimer);
+            focusTimer = null;
+            focusSec = 25 * 60;
+            toast('Session Focus terminée — coche ta tâche.');
+          }
+          updateFocusUI();
+        }, 1000);
+      }
+      updateFocusUI();
+    }
+    document.getElementById('vinylFocusBtn').addEventListener('click', toggleFocusTimer);
+    document.getElementById('focusDisplayBtn').addEventListener('click', toggleFocusTimer);
+    document.getElementById('focusDisplayBtn').addEventListener('dblclick', () => {
+      if (focusTimer) { clearInterval(focusTimer); focusTimer = null; }
+      focusSec = 25 * 60;
+      updateFocusUI();
+    });
+
+    /* --- GLOBAL NAVIGATION & HELPERS --- */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    window.closeModal = id => document.getElementById(id).classList.remove('open');
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => { currentView = btn.dataset.view; renderAll(); });
+    });
+
+    document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+      if (currentView === 'day') focusDate.setDate(focusDate.getDate() - 1);
+      else if (currentView === 'week') focusDate.setDate(focusDate.getDate() - 7);
+      else if (currentView === 'month') focusDate.setMonth(focusDate.getMonth() - 1);
+      else focusDate.setFullYear(focusDate.getFullYear() - 1);
+      renderAll();
+    });
+
+    document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+      if (currentView === 'day') focusDate.setDate(focusDate.getDate() + 1);
+      else if (currentView === 'week') focusDate.setDate(focusDate.getDate() + 7);
+      else if (currentView === 'month') focusDate.setMonth(focusDate.getMonth() + 1);
+      else focusDate.setFullYear(focusDate.getFullYear() + 1);
+      renderAll();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      focusDate = new Date();
+      selectedMonthDayISO = toISODate(focusDate);
+      renderAll();
+    });
+
+    document.getElementById('openNewTaskBtn').addEventListener('click', () => openTaskModal());
+    document.getElementById('openSubjectsBtn').addEventListener('click', openSubjectsModal);
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+
+    // Refresh rival ticker every minute
+    setInterval(renderRivalBanner, 60000);
+    renderAll();
+  </script>
+</body>
+</html>
