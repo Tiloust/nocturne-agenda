@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Otis Redding — Modèle 3D Haute Définition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #080407; color: #f2e8d5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #c { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    #c:active { cursor: grabbing; }
+
+    .hud-top {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 12px; flex-wrap: wrap;
+    }
+    .badge {
+      pointer-events: auto;
+      padding: 10px 16px; border-radius: 14px;
+      background: rgba(14, 8, 12, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 164, 97, 0.36);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+    .title { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: #f5e6c8; }
+    .sub { font-size: 0.75rem; color: #bfa98e; margin-top: 2px; }
+    .tris { font-size: 0.78rem; color: #e8c47a; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .hud-bottom {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      padding: 10px 14px; border-radius: 16px;
+      background: rgba(14, 8, 12, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 164, 97, 0.34);
+      max-width: calc(100vw - 24px);
+    }
+    .btn {
+      padding: 8px 14px; border-radius: 9px;
+      border: 1px solid rgba(201, 164, 97, 0.32);
+      background: rgba(30, 17, 23, 0.92); color: #f2e8d5;
+      font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      transition: all 0.2s ease; font-family: inherit;
+    }
+    .btn:hover { border-color: #e8c47a; background: rgba(54, 22, 34, 0.95); }
+    .btn.active {
+      background: linear-gradient(135deg, #961c37, #5e1022);
+      border-color: #f0d08a; color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="hud-top">
+    <div class="badge">
+      <div class="title">Otis Redding — 3D HD</div>
+      <div class="sub">Glisse pour tourner à 360° · Molette pour zoomer</div>
+    </div>
+    <div class="badge" style="text-align:right;">
+      <div class="tris" id="triCount">Calcul du maillage...</div>
+      <div class="sub" id="texState">Chargement otis-face.jpg...</div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <button class="btn active" id="btnSing">▶ Chanter (Soul Live)</button>
+    <button class="btn" id="btnWalk">Marcher sur scène</button>
+    <button class="btn" id="btnClose">Gros plan visage</button>
+    <button class="btn" id="btnFull">Plan entier</button>
+    <button class="btn" id="btnWire">Voir le maillage (3D)</button>
+    <label class="btn" style="cursor:pointer;">
+      Charger visage (.jpg)
+      <input type="file" id="faceInput" accept="image/*" style="display:none;" />
+    </label>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+    const canvas = document.getElementById('c');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0508);
+    scene.fog = new THREE.FogExp2(0x0b0508, 0.08);
+
+    // HDRI Studio virtuel (reflets réalistes peau, chrome, tissu)
+    {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const env = new THREE.Scene();
+      env.background = new THREE.Color(0x140a0e);
+      [
+        [[0, 6, 4], [8, 4, 1], 0xffe4be],
+        [[-6, 3, 4], [4, 6, 1], 0xffb36c],
+        [[6, 3, -3], [5, 6, 1], 0x9c203e],
+        [[0, 4, -6], [10, 4, 1], 0xffc67d]
+      ].forEach(([p, s, col]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({ color: col }));
+        m.position.set(...p); m.scale.set(...s); env.add(m);
+      });
+      scene.environment = pmrem.fromScene(env, 0.04).texture;
+      pmrem.dispose();
+    }
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.05, 40);
+    camera.position.set(0.15, 1.56, 2.25);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1.38, 0);
+    controls.minDistance = 0.42;
+    controls.maxDistance = 5.2;
+    controls.maxPolarAngle = Math.PI * 0.52;
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* --- ÉCLAIRAGE CINÉMA 3 POINTS --- */
+    scene.add(new THREE.HemisphereLight(0xffdfba, 0x241016, 0.72));
+
+    const keySpot = new THREE.SpotLight(0xffdfb0, 26, 14, Math.PI / 5, 0.68, 1.2);
+    keySpot.position.set(1.6, 4.1, 2.8);
+    keySpot.castShadow = true;
+    keySpot.shadow.mapSize.set(1024, 1024);
+    keySpot.shadow.bias = -0.0004;
+    scene.add(keySpot, keySpot.target);
+
+    const fillLight = new THREE.PointLight(0xd99b6a, 4.2, 8);
+    fillLight.position.set(-2.1, 1.9, 1.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.SpotLight(0xffaa55, 22, 10, Math.PI / 4, 0.7, 1.2);
+    rimLight.position.set(-1.2, 3.0, -2.6);
+    scene.add(rimLight, rimLight.target);
+
+    /* --- SCÈNE PARQUET + RIDEAU VELOURS --- */
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 3.6, 0.16, 64),
+      new THREE.MeshStandardMaterial({ color: 0x351a0e, roughness: 0.28, metalness: 0.12 })
+    );
+    floor.position.y = -0.08;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const curtainMat = new THREE.MeshStandardMaterial({ color: 0x4b0818, roughness: 0.88 });
+    for (let i = 0; i < 22; i++) {
+      const a = Math.PI * 0.12 + (i / 21) * Math.PI * 0.76;
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.6, 14), curtainMat);
+      p.position.set(Math.cos(a) * 3.1, 2.2, -Math.sin(a) * 3.1 + 0.6);
+      scene.add(p);
+    }
+
+    /* =========================================================================
+       TEXTURES PBR : VESTE PIED-DE-POULE + COL ROULÉ + VISAGE PHOTO PROJETÉ
+    ========================================================================= */
+    function makeHoundstoothTextures() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      const b = document.createElement('canvas'); b.width = 512; b.height = 512;
+      const bg = b.getContext('2d');
+      g.fillStyle = '#c8c5be'; g.fillRect(0, 0, 512, 512);
+      bg.fillStyle = '#909090'; bg.fillRect(0, 0, 512, 512);
+
+      const step = 16;
+      for (let y = 0; y < 512; y += step) {
+        for (let x = 0; x < 512; x += step) {
+          const alt = ((x / step) + (y / step)) % 2 === 0;
+          g.fillStyle = alt ? '#4e4c4a' : '#d2cfc7';
+          g.fillRect(x, y, step / 2, step / 2);
+          g.fillStyle = alt ? '#85827d' : '#585552';
+          g.fillRect(x + step / 2, y + step / 2, step / 2, step / 2);
+          g.fillStyle = alt ? '#63605c' : '#b7b4ad';
+          g.beginPath(); g.moveTo(x, y + step); g.lineTo(x + step / 2, y + step / 2); g.lineTo(x + step / 2, y + step); g.fill();
+          bg.fillStyle = alt ? '#b8b8b8' : '#6a6a6a';
+          bg.fillRect(x, y, step / 2, step / 2);
+        }
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(6, 6);
+
+      const bump = new THREE.CanvasTexture(b);
+      bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+      bump.repeat.set(6, 6);
+      return { map, bump };
+    }
+
+    function makeRibbedKnitBump() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      for (let x = 0; x < 256; x += 6) {
+        g.fillStyle = '#d0d0d0'; g.fillRect(x, 0, 3, 256);
+        g.fillStyle = '#404040'; g.fillRect(x + 3, 0, 3, 256);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(4, 2);
+      return t;
+    }
+
+    // Canvas dynamique 1024x1024 qui projette otis-face.jpg sans fond beige + génère la bump map des pores
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = 1024; faceCanvas.height = 1024;
+    const faceCtx = faceCanvas.getContext('2d');
+
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = 1024; bumpCanvas.height = 1024;
+    const bumpCtx = bumpCanvas.getContext('2d');
+
+    const faceTex = new THREE.CanvasTexture(faceCanvas);
+    faceTex.colorSpace = THREE.SRGBColorSpace;
+    const faceBumpTex = new THREE.CanvasTexture(bumpCanvas);
+
+    const matSkin = new THREE.MeshPhysicalMaterial({
+      color: 0x5c3220, roughness: 0.44, metalness: 0.02,
+      sheen: 0.25, sheenRoughness: 0.65, clearcoat: 0.06, clearcoatRoughness: 0.7
+    });
+
+    const matFace = new THREE.MeshPhysicalMaterial({
+      map: faceTex,
+      bumpMap: faceBumpTex,
+      bumpScale: 0.0024,
+      roughness: 0.42,
+      metalness: 0.02,
+      sheen: 0.28,
+      sheenRoughness: 0.62,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.55
+    });
+
+    function paintFallbackSkin() {
+      faceCtx.fillStyle = '#5c3220';
+      faceCtx.fillRect(0, 0, 1024, 1024);
+      bumpCtx.fillStyle = '#808080';
+      bumpCtx.fillRect(0, 0, 1024, 1024);
+      faceTex.needsUpdate = true;
+      faceBumpTex.needsUpdate = true;
+    }
+    paintFallbackSkin();
+
+    function applyPortraitToHead(img) {
+      // 1. Échantillonne la teinte exacte de la peau d'Otis (front/joue)
+      const tmp = document.createElement('canvas');
+      tmp.width = 256; tmp.height = 256;
+      const tg = tmp.getContext('2d');
+      tg.drawImage(img, 0, 0, 256, 256);
+      const px = tg.getImageData(128, 92, 1, 1).data;
+      const skinCss = `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+      matSkin.color.setRGB(px[0] / 255, px[1] / 255, px[2] / 255);
+
+      // 2. Remplit tout le crâne de sa teinte de peau naturelle + léger dégradé nuque
+      faceCtx.fillStyle = skinCss;
+      faceCtx.fillRect(0, 0, 1024, 1024);
+      const backShade = faceCtx.createLinearGradient(0, 0, 0, 1024);
+      backShade.addColorStop(0, 'rgba(12, 8, 6, 0.85)');
+      backShade.addColorStop(0.28, 'rgba(18, 10, 7, 0.25)');
+      backShade.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
+      faceCtx.fillStyle = backShade;
+      faceCtx.fillRect(0, 0, 1024, 1024);
+
+      // 3. Découpe ovale douce du visage frontal (zéro fond beige) projetée sur +Z (u = 0.5)
+      const oval = document.createElement('canvas');
+      oval.width = 340; oval.height = 510;
+      const og = oval.getContext('2d');
+      // Crop précis du visage sur otis-face.jpg (joues 22%->78%, front 17%->menton 93%)
+      og.drawImage(
+        img,
+        img.width * 0.22, img.height * 0.17,
+        img.width * 0.56, img.height * 0.76,
+        0, 0, 340, 510
+      );
+      // Fondu radial doux sur les bords du visage pour fusionner avec les tempes et la mâchoire
+      og.globalCompositeOperation = 'destination-in';
+      const mask = og.createRadialGradient(170, 255, 118, 170, 255, 172);
+      mask.addColorStop(0, 'rgba(0,0,0,1)');
+      mask.addColorStop(0.76, 'rgba(0,0,0,0.96)');
+      mask.addColorStop(1, 'rgba(0,0,0,0)');
+      og.fillStyle = mask;
+      og.fillRect(0, 0, 340, 510);
+
+      // Projection alignée sur la géométrie sculptée (yeux à py=478, nez à 558, bouche à 653)
+      faceCtx.drawImage(oval, 512 - 170, 294, 340, 510);
+      faceTex.needsUpdate = true;
+
+      // 4. Bump map haute fréquence extraite des pores, sourcils et moustache
+      bumpCtx.fillStyle = '#808080';
+      bumpCtx.fillRect(0, 0, 1024, 1024);
+      bumpCtx.filter = 'grayscale(100%) contrast(155%)';
+      bumpCtx.drawImage(oval, 512 - 170, 294, 340, 510);
+      bumpCtx.filter = 'none';
+      faceBumpTex.needsUpdate = true;
+
+      document.getElementById('texState').textContent = 'Portrait HD projeté sur le maillage 3D ✓';
+    }
+
+    function loadPortraitUrl(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => applyPortraitToHead(img);
+      img.onerror = () => {
+        document.getElementById('texState').textContent = 'Ajoute otis-face.jpg (ou clique « Charger visage »)';
+      };
+      img.src = url;
+    }
+    loadPortraitUrl('./otis-face.jpg');
+
+    document.getElementById('faceInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => loadPortraitUrl(r.result);
+      r.readAsDataURL(f);
+    });
+
+    /* =========================================================================
+       SCULPTURE 3D HAUTE DENSITÉ (~35 000 TRIANGLES RÉELS)
+    ========================================================================= */
+    const allMaterials = [matSkin, matFace];
+    const ht = makeHoundstoothTextures();
+    const matJacket = new THREE.MeshStandardMaterial({
+      map: ht.map, bumpMap: ht.bump, bumpScale: 0.004, roughness: 0.76, metalness: 0.04
+    });
+    const matTurtleneck = new THREE.MeshStandardMaterial({
+      color: 0x162b23, bumpMap: makeRibbedKnitBump(), bumpScale: 0.005, roughness: 0.88
+    });
+    const matTrousers = new THREE.MeshStandardMaterial({ color: 0x18171b, roughness: 0.72, metalness: 0.06 });
+    const matShoe = new THREE.MeshStandardMaterial({ color: 0x0b090c, roughness: 0.16, metalness: 0.35 });
+    const matHair = new THREE.MeshStandardMaterial({ color: 0x0e0b0a, roughness: 0.96, metalness: 0.02 });
+    const matChrome = new THREE.MeshStandardMaterial({ color: 0xe6e3de, roughness: 0.14, metalness: 0.96, envMapIntensity: 1.5 });
+    allMaterials.push(matJacket, matTurtleneck, matTrousers, matShoe, matHair, matChrome);
+
+    // 1. TÊTE ANATOMIQUE SCULPTÉE (96 x 72 = 13 824 TRIANGLES)
+    function createSculptedHeadGeometry() {
+      const geo = new THREE.SphereGeometry(0.118, 96, 72);
+      geo.rotateY(-Math.PI / 2); // Centre UV u=0.5 exactement face à +Z
+      const pos = geo.attributes.position;
+      const gauss = (dx, dy, sx, sy) => Math.exp(-((dx * dx) / (2 * sx * sx) + (dy * dy) / (2 * sy * sy)));
+
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const r = Math.hypot(x, y, z) || 1;
+        const nx = x / r, ny = y / r, nz = z / r;
+
+        // Proportions crâniennes humaines (plus haut, tempes fines, mâchoire affirmée)
+        x *= 0.87;
+        y *= 1.14;
+        z *= 0.96;
+
+        // Affinage de la mâchoire vers le menton
+        if (ny < -0.15) {
+          const t = Math.min(1, (-ny - 0.15) / 0.85);
+          x *= (1 - 0.24 * t * t);
+          if (nz > 0) z += 0.008 * Math.sin(t * Math.PI);
+        }
+
+        // Reliefs faciaux sur l'hémisphère avant (alignés avec otis-face.jpg)
+        if (nz > 0.1) {
+          const front = Math.pow(nz, 1.4);
+          // Arcade sourcilière
+          z += 0.0075 * front * gauss(nx, ny - 0.23, 0.42, 0.08);
+          // Orbites oculaires (creux)
+          z -= 0.0115 * front * (gauss(nx - 0.34, ny - 0.10, 0.15, 0.10) + gauss(nx + 0.34, ny - 0.10, 0.15, 0.10));
+          // Globes oculaires bombés au centre des orbites
+          z += 0.0055 * front * (gauss(nx - 0.34, ny - 0.10, 0.08, 0.055) + gauss(nx + 0.34, ny - 0.10, 0.08, 0.055));
+          // Pommettes
+          z += 0.007 * front * (gauss(nx - 0.46, ny + 0.12, 0.18, 0.14) + gauss(nx + 0.46, ny + 0.12, 0.18, 0.14));
+          // Arête du nez + pointe + ailes du nez (nez large caractéristique)
+          z += 0.017 * front * gauss(nx, ny + 0.04, 0.085, 0.17);
+          z += 0.015 * front * gauss(nx, ny + 0.15, 0.125, 0.08);
+          z += 0.007 * front * (gauss(nx - 0.14, ny + 0.16, 0.065, 0.055) + gauss(nx + 0.14, ny + 0.16, 0.065, 0.055));
+          // Lèvre supérieure & inférieure
+          z += 0.0095 * front * gauss(nx, ny + 0.38, 0.20, 0.045);
+          z += 0.0090 * front * gauss(nx, ny + 0.46, 0.18, 0.048);
+          // Sillon entre les lèvres
+          z -= 0.0045 * front * gauss(nx, ny + 0.42, 0.19, 0.018);
+          // Menton
+          z += 0.011 * front * gauss(nx, ny + 0.68, 0.21, 0.12);
+        }
+
+        // Occiput (arrière du crâne)
+        if (nz < -0.2 && ny > -0.2) z -= 0.009 * (-nz);
+
+        pos.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 2. CHEVEUX AFRO SCULPTÉS HAUTE RÉSOLUTION (80 x 48 = 7 680 TRIANGLES)
+    function createAfroGeometry() {
+      const geo = new THREE.SphereGeometry(0.132, 80, 48);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const r = Math.hypot(x, y, z) || 1;
+        const nx = x / r, ny = y / r, nz = z / r;
+
+        // Dégage complètement le visage et la ligne de front haute d'Otis
+        const inFace = nz > 0.26 && ny < 0.56 && Math.abs(nx) < 0.74;
+        const belowNeck = ny < -0.42;
+        if (inFace || belowNeck) {
+          x *= 0.62; y *= 0.62; z *= 0.62; // Rentre à l'intérieur du crâne
+        } else {
+          // Volume afro court arrondi + texture micro-boucles en 3D
+          const curl =
+            Math.sin(nx * 58 + ny * 47) * Math.cos(nz * 53 - nx * 41) * 0.0038 +
+            Math.sin(ny * 95 + nz * 82) * 0.0018;
+          const topBoost = ny > 0.2 ? 1.07 : 0.97;
+          const sideBoost = Math.abs(nx) > 0.55 ? 0.96 : 1.0;
+          x = x * 0.94 * sideBoost + nx * curl;
+          y = y * 1.12 * topBoost + ny * curl + 0.015;
+          z = z * 1.02 + nz * curl - 0.012;
+        }
+        pos.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 3. TORSE ANATOMIQUE + VESTE PIED-DE-POULE (64 x 36 = 4 608 TRIANGLES)
+    function createTailoredJacketGeometry() {
+      const geo = new THREE.CylinderGeometry(0.225, 0.195, 0.66, 64, 36, false);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const h = (y + 0.33) / 0.66; // 0 bas de veste -> 1 épaules
+        // Cintrage naturel torse / taille / bassin
+        const waist = 1 - 0.14 * Math.exp(-Math.pow((h - 0.38) / 0.24, 2));
+        const chest = 1 + 0.12 * Math.exp(-Math.pow((h - 0.78) / 0.18, 2));
+        const depth = 0.64 + 0.06 * Math.sin(h * Math.PI);
+        // Légers plis réalistes du tissu
+        const angle = Math.atan2(z, x);
+        const fold = Math.sin(angle * 7 + h * 9) * 0.0032 * (1 - h * 0.5);
+        x = x * waist * chest + Math.cos(angle) * fold;
+        z = z * depth * waist * chest + Math.sin(angle) * fold;
+        // Arrondi des épaules en haut
+        if (h > 0.88) y -= Math.pow(Math.abs(x) / 0.25, 2) * 0.055;
+        pos.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 4. MAIN ARTICULÉE À 5 DOIGTS (~1 600 TRIANGLES PAR MAIN)
+    function createRealisticHand(side) {
+      const hand = new THREE.Group();
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.082, 0.026, 8, 8, 4), matSkin);
+      palm.position.y = -0.04;
+      hand.add(palm);
+
+      const fingerSpecs = [
+        { x: side * -0.026, y: -0.082, len: 0.068, r: 0.0085 }, // Index
+        { x: side * -0.008, y: -0.085, len: 0.076, r: 0.0088 }, // Majeur
+        { x: side *  0.011, y: -0.082, len: 0.070, r: 0.0082 }, // Annulaire
+        { x: side *  0.028, y: -0.076, len: 0.054, r: 0.0072 }  // Auriculaire
+      ];
+      const fingers = [];
+      fingerSpecs.forEach(f => {
+        const base = new THREE.Group();
+        base.position.set(f.x, f.y, 0);
+        const p1 = new THREE.Mesh(new THREE.CapsuleGeometry(f.r, f.len * 0.48, 6, 12), matSkin);
+        p1.position.y = -f.len * 0.28;
+        base.add(p1);
+        const mid = new THREE.Group();
+        mid.position.y = -f.len * 0.56;
+        const p2 = new THREE.Mesh(new THREE.CapsuleGeometry(f.r * 0.86, f.len * 0.38, 6, 12), matSkin);
+        p2.position.y = -f.len * 0.22;
+        mid.add(p2);
+        base.add(mid);
+        hand.add(base);
+        fingers.push({ base, mid });
+      });
+
+      // Pouce opposable
+      const thumb = new THREE.Group();
+      thumb.position.set(side * -0.036, -0.032, 0.012);
+      thumb.rotation.set(0.3, 0, side * -0.55);
+      const tMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.0095, 0.042, 6, 12), matSkin);
+      tMesh.position.y = -0.026;
+      thumb.add(tMesh);
+      hand.add(thumb);
+
+      return { hand, fingers, thumb };
+    }
+
+    /* --- ASSEMBLAGE COMPLET D'OTIS REDDING --- */
+    const otis = new THREE.Group();
+    scene.add(otis);
+
+    const hips = new THREE.Group();
+    hips.position.y = 0.92;
+    otis.add(hips);
+
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 32, 20), matTrousers);
+    pelvis.scale.set(1.05, 0.72, 0.76);
+    hips.add(pelvis);
+
+    function makeLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.11, -0.04, 0);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.068, 0.44, 28, 12), matTrousers);
+      thigh.position.y = -0.22; hip.add(thigh);
+      const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.42, 28, 12), matTrousers);
+      calf.position.y = -0.21; knee.add(calf);
+      const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.15, 12, 20), matShoe);
+      shoe.rotation.x = Math.PI / 2; shoe.scale.set(1.05, 1, 0.74); shoe.position.set(0, -0.43, 0.06);
+      knee.add(shoe);
+      hips.add(hip);
+      return { hip, knee };
+    }
+    const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
+
+    const torso = new THREE.Group();
+    torso.position.y = 0.04;
+    hips.add(torso);
+
+    const jacketMesh = new THREE.Mesh(createTailoredJacketGeometry(), matJacket);
+    jacketMesh.position.y = 0.28;
+    torso.add(jacketMesh);
+
+    // Revers pied-de-poule + col roulé vert sombre (identique à la photo)
+    [-1, 1].forEach(side => {
+      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.30, 0.024, 6, 12, 2), matJacket);
+      lapel.position.set(side * 0.062, 0.43, 0.145);
+      lapel.rotation.set(0.08, side * 0.16, side * -0.22);
+      torso.add(lapel);
+    });
+    const turtleneckChest = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.105, 0.22, 36, 12), matTurtleneck);
+    turtleneckChest.position.set(0, 0.50, 0.035);
+    torso.add(turtleneckChest);
+
+    const turtleneckCollar = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.022, 16, 42), matTurtleneck);
+    turtleneckCollar.rotation.x = Math.PI / 2;
+    turtleneckCollar.position.set(0, 0.615, 0.01);
+    torso.add(turtleneckCollar);
+
+    // Tête + cou + oreilles + cheveux afro
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.60, 0.01);
+    torso.add(headGroup);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.066, 0.13, 28, 8), matSkin);
+    neck.position.y = 0.06;
+    headGroup.add(neck);
+
+    const headMesh = new THREE.Mesh(createSculptedHeadGeometry(), matFace);
+    headMesh.position.y = 0.21;
+    headGroup.add(headMesh);
+
+    const afroMesh = new THREE.Mesh(createAfroGeometry(), matHair);
+    afroMesh.position.y = 0.215;
+    headGroup.add(afroMesh);
+
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.0085, 12, 24), matSkin);
+      ear.scale.set(0.65, 1.38, 0.75);
+      ear.position.set(side * 0.105, 0.205, -0.006);
+      ear.rotation.y = side * 0.35;
+      headGroup.add(ear);
+    });
+
+    // Bras haute définition + mains 5 doigts
+    function makeArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.245, 0.52, 0);
+      const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.074, 24, 18), matJacket);
+      shoulder.add(deltoid);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.056, 0.30, 24, 10), matJacket);
+      upper.position.y = -0.15; shoulder.add(upper);
+      const elbow = new THREE.Group(); elbow.position.y = -0.30; shoulder.add(elbow);
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.044, 0.27, 24, 10), matJacket);
+      fore.position.y = -0.135; elbow.add(fore);
+      const handObj = createRealisticHand(side);
+      handObj.hand.position.y = -0.28;
+      elbow.add(handObj.hand);
+      torso.add(shoulder);
+      return { shoulder, elbow, handObj };
+    }
+    const leftArm = makeArm(-1), rightArm = makeArm(1);
+
+    // Micro chromé vintage Shure 55SH sur pied
+    const micStand = new THREE.Group();
+    micStand.position.set(0, 0, 0.42);
+    const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.032, 36), matChrome);
+    micBase.position.y = 0.016;
+    const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 1.44, 20), matChrome);
+    micPole.position.y = 0.72;
+    const micHead = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.052, 16, 28), matChrome);
+    micHead.position.y = 1.49;
+    micStand.add(micBase, micPole, micHead);
+    scene.add(micStand);
+
+    otis.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    micStand.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+    /* --- COMPTEUR RÉEL DE TRIANGLES --- */
+    let totalTriangles = 0;
+    otis.traverse(o => {
+      if (o.isMesh && o.geometry) {
+        totalTriangles += o.geometry.index
+          ? o.geometry.index.count / 3
+          : o.geometry.attributes.position.count / 3;
+      }
+    });
+    document.getElementById('triCount').textContent = `${Math.round(totalTriangles).toLocaleString('fr-FR')} triangles 3D (Otis seul)`;
+
+    /* --- ÉTATS D'ANIMATION & CAMÉRA --- */
+    let singing = true, walking = false, wire = false;
+    let walkX = 0, walkZ = 0, walkPhase = 0;
+
+    document.getElementById('btnSing').addEventListener('click', e => {
+      singing = !singing;
+      e.currentTarget.classList.toggle('active', singing);
+      e.currentTarget.textContent = singing ? '⏸ En train de chanter' : '▶ Chanter (Soul Live)';
+    });
+    document.getElementById('btnWalk').addEventListener('click', e => {
+      walking = !walking;
+      e.currentTarget.classList.toggle('active', walking);
+    });
+    document.getElementById('btnClose').addEventListener('click', () => {
+      camera.position.set(0.06, 1.72, 0.76);
+      controls.target.set(0, 1.68, 0.04);
+    });
+    document.getElementById('btnFull').addEventListener('click', () => {
+      camera.position.set(0.18, 1.45, 2.55);
+      controls.target.set(0, 1.15, 0);
+    });
+    document.getElementById('btnWire').addEventListener('click', e => {
+      wire = !wire;
+      e.currentTarget.classList.toggle('active', wire);
+      allMaterials.forEach(m => { m.wireframe = wire; });
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+
+      // Marche fluide sur la scène
+      if (walking) {
+        const tx = Math.sin(t * 0.55) * 0.85;
+        const tz = Math.sin(t * 1.1) * 0.35;
+        const dx = tx - walkX, dz = tz - walkZ;
+        walkX += dx * dt * 2.2; walkZ += dz * dt * 2.2;
+        walkPhase += dt * 5.8;
+        const s = Math.sin(walkPhase);
+        leftLeg.hip.rotation.x = s * 0.34; leftLeg.knee.rotation.x = Math.max(0, -s) * 0.44;
+        rightLeg.hip.rotation.x = -s * 0.34; rightLeg.knee.rotation.x = Math.max(0, s) * 0.44;
+        hips.position.y = 0.92 + Math.abs(Math.cos(walkPhase)) * 0.028;
+        otis.rotation.y = Math.sin(t * 0.55) * 0.32;
+      } else {
+        walkX += (0 - walkX) * dt * 3;
+        walkZ += (0 - walkZ) * dt * 3;
+        leftLeg.hip.rotation.x *= 0.9; rightLeg.hip.rotation.x *= 0.9;
+        leftLeg.knee.rotation.x *= 0.9; rightLeg.knee.rotation.x *= 0.9;
+        hips.position.y = 0.92 - (singing ? Math.abs(Math.sin(t * 2.8)) * 0.022 : 0);
+        otis.rotation.y += ((singing ? Math.sin(t * 0.7) * 0.18 : 0) - otis.rotation.y) * dt * 3;
+      }
+      otis.position.set(walkX, 0, walkZ);
+      keySpot.target.position.set(walkX, 1.4, walkZ);
+
+      // Chant soul expressif + respiration + doigts articulés
+      const breath = Math.sin(t * 2.2) * 0.015;
+      torso.scale.set(1 + breath, 1, 1 + breath * 1.4);
+
+      if (singing) {
+        const groove = Math.sin(t * 2.8);
+        torso.rotation.x = 0.05 + Math.sin(t * 1.9) * 0.06;
+        torso.rotation.z = groove * 0.07;
+        headGroup.rotation.x = -0.05 + Math.sin(t * 3.8) * 0.09;
+        headGroup.rotation.y = Math.sin(t * 1.3) * 0.16;
+
+        // Main gauche tient le micro / accompagne le rythme
+        leftArm.shoulder.rotation.set(-0.98 + groove * 0.1, 0, 0.26);
+        leftArm.elbow.rotation.set(-0.95 - Math.sin(t * 2.8) * 0.12, 0, 0);
+        // Main droite expressive (style Otis Redding live)
+        rightArm.shoulder.rotation.set(-0.75 - Math.abs(Math.sin(t * 2.4)) * 0.38, 0, -0.28 - Math.sin(t * 2.1) * 0.18);
+        rightArm.elbow.rotation.set(-0.92 + Math.sin(t * 3.6) * 0.25, 0, 0);
+
+        rightArm.handObj.fingers.forEach((f, idx) => {
+          f.base.rotation.x = 0.35 + Math.sin(t * 4.2 + idx * 0.5) * 0.28;
+          f.mid.rotation.x = 0.3 + Math.sin(t * 4.2 + idx * 0.5) * 0.25;
+        });
+        leftArm.handObj.fingers.forEach(f => { f.base.rotation.x = 0.85; f.mid.rotation.x = 0.75; });
+      } else {
+        torso.rotation.x *= 0.92; torso.rotation.z *= 0.92;
+        headGroup.rotation.x *= 0.92; headGroup.rotation.y *= 0.92;
+        leftArm.shoulder.rotation.set(-0.15, 0, -0.06); leftArm.elbow.rotation.set(-0.2, 0, 0);
+        rightArm.shoulder.rotation.set(-0.15, 0, 0.06); rightArm.elbow.rotation.set(-0.2, 0, 0);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
